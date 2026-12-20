@@ -1,0 +1,208 @@
+{
+  "algorithm": "acquisition-v1",
+  "classes": [
+    "engines_traffic",
+    "nature_animals"
+  ],
+  "dataset": "SONARIS-SYNTH-v1",
+  "evidence": "SIMULATED",
+  "experiment_id": "c37ae5d7-e659-462e-99f6-c112b2ed4633",
+  "files": {
+    "curves.csv": "f78ac33e0e970dc2ea3764168131f8acb748c515ea180028609469db1f06ddf4",
+    "curves.json": "95346bd5d4cfbec14511a3a4133511403c9ed78a7dbd7c95d44a6771ba13a74e",
+    "curves.parquet": "9eb6259552649ef1455286008d67ddf7e61d390fdeadb1d73bf921e93e15edad",
+    "curves.svg": "7e6de8dd4f56daf30ea9da5d8897d06b67d5c17cd2de6754bd19119234807bc2",
+    "evaluator/layout-00-truth.json": "bef406072ec88e0921aa44e912be0b694411f9aad841b74ae90f922cc41bd48a",
+    "evaluator/layout-01-truth.json": "eb8ed0d1df040d5a1a787c5802692e8ca592fffcb9f235d9793047f7af21d76e",
+    "evaluator/layout-02-truth.json": "9480471e56ceb9ce89ec616d31956dd8bbffdce16365408e81d218fbf407c2f1",
+    "evaluator/layout-03-truth.json": "2b98b480248302d6106d1f2efc952c4c89df84873f836c8caa2958f1e5c61402",
+    "evaluator/layout-04-truth.json": "b5ba73c404b4f2925cf3dccba003de72f4f77245e781c633c3447c4cef61d06f",
+    "evaluator/layout-05-truth.json": "86a047524e51b7df835f2c7f2d73295d7ce0664a573dda3a2ca064ebf2c770a0",
+    "evaluator/layout-06-truth.json": "2680b2b7fd82605f8e9c425cc71dea999e1cfabd742f737b478a85932d9231e3",
+    "evaluator/layout-07-truth.json": "ea061c14291968c2f7d62ad3f272f71b89973b1978bdb2165606e48f61a80603",
+    "evaluator/layout-08-truth.json": "ad821520490fac68138394c48a4466599e428948faa535e7a5bf5a94c00f38be",
+    "evaluator/layout-09-truth.json": "999bb5318508f960289a558f6ddae01d83d49c55d9c563bfe687181fb6558005",
+    "layout-00-split.json": "9fcea5a734d3e3e1f70692627c90cd6c320bdf9ae578eb6c3e28df607259d3bc",
+    "layout-00.geojson": "2ce82959af85987afb4c1463466ea2e7e3f709838f1364f8ce3051351418d2ce",
+    "layout-01-split.json": "09c32dfe474a88e09dc536108fef90b7e3c8b39c5fbb15940af997f31c81ca97",
+    "layout-01.geojson": "3039ba1ac793f27dfedbcf1ba186c2d3399a4e8b1fe0a14af8628f7760d3627a",
+    "layout-02-split.json": "54e96f7308fa084322cf0a92cc8c636bc3f31b095f8a6afce630d20302e9a4a8",
+    "layout-02.geojson": "24cbf6f2c428c352aa7266c6e85b6d3542370d22eab23bba676efbe1ad4378fc",
+    "layout-03-split.json": "2131371357a78ea03362aa38095cb59f82987d62d0ba2ec5133785e3bfa8f118",
+    "layout-03.geojson": "d5c3c270dae1b90dbbc4a036df0cdac18a8b9c26398fdeccfd25045be093b102",
+    "layout-04-split.json": "fe5dbd2d64d97c8011a3fec3f07db7bdd5f1788a90baef5f641d82acad7548df",
+    "layout-04.geojson": "b06c854471a3fc487422c3631e60a02d07bbd0b1a152177a4a8ce68ba00208bb",
+    "layout-05-split.json": "1e8ec4608f5cf41bd44da0198cd8fdd70f07bb7b710e14f29177a58571f24fae",
+    "layout-05.geojson": "19d0eaeee3f6773b2be02a5bccffbe42661a253b3ba7ae143d6cb79f2dfbc338",
+    "layout-06-split.json": "9d859d013798c570c152f634ad8a6e9cccf258bfe29b73057d09e2a220ea71b6",
+    "layout-06.geojson": "5049e4b565a6bf8e0a61526efa74c2b8dd44582f86126b07ae7eca25518779bf",
+    "layout-07-split.json": "e19df04c982f11a226111291daa754f1928d41e47da934b5088a2a7ac630eaa8",
+    "layout-07.geojson": "d24d7228703d2026e6fff57340c2ba51c6134f299f53dd14509892a16ca2b3d9",
+    "layout-08-split.json": "497e0b34964c28d052a7cd927cc077429a4e51d1e4653868e4909b03329ad750",
+    "layout-08.geojson": "d9a16453e97ec670cac7f6f6ef2bb5d050f0f1f9380f85def60fd541f4b4e05c",
+    "layout-09-split.json": "7c61cdce6ca242b2c6dc577d089f00a8396a046e67b7c41f62a1e05ca1fb8d73",
+    "layout-09.geojson": "f6428d55dca11992389f5831c156d7d0a924d0ee92907fb2be529e20156e4a31",
+    "selections.json": "4053ff34a47f515370b542b6315c6700930cdfc5a742f5f20484945cd8f0aced",
+    "summary.json": "3229f6f7de49d099c9c5d8467a4697b851eb03ea112e4edfe494ba44636704cc"
+  },
+  "hardware": {
+    "logical_cpu": 12,
+    "machine": "AMD64",
+    "numeric_threads": 1,
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel"
+  },
+  "hours_utc": [
+    8,
+    20
+  ],
+  "inference": "score-field-v1",
+  "layouts": [
+    {
+      "environment_id": "dba660af-26cb-59ee-a6c0-f4e26a9a3d58",
+      "geometry_sha256": "2ce82959af85987afb4c1463466ea2e7e3f709838f1364f8ce3051351418d2ce",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-00",
+      "seed": 2786229153,
+      "split_sha256": "6c56473e3c574310672aacc2f64ce9770d832c5b982e141044c0675ed63505bb",
+      "truth_sha256": "e5a26f7e827b33282eca53f3a4349c0ba307b62c7f0bd3eb488f62d0428a8b28"
+    },
+    {
+      "environment_id": "e412c656-f18e-5fdf-a610-55a978e9b2da",
+      "geometry_sha256": "3039ba1ac793f27dfedbcf1ba186c2d3399a4e8b1fe0a14af8628f7760d3627a",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-01",
+      "seed": 2067380206,
+      "split_sha256": "bce816a99351975f9e8dddf2000189e47ae29835655624a246fe25bb99e315f1",
+      "truth_sha256": "122b51efa44900e73ab05e277edd255d8e481332fa8505dd12d60ffdb91451eb"
+    },
+    {
+      "environment_id": "4ede70c5-e298-5d94-935b-586bb915f866",
+      "geometry_sha256": "24cbf6f2c428c352aa7266c6e85b6d3542370d22eab23bba676efbe1ad4378fc",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-02",
+      "seed": 2444123906,
+      "split_sha256": "d981663727199ae25c5533b33337f7c95ca4176d7d95a2479bf0c8579766ebc3",
+      "truth_sha256": "cb7119dde32d9935154aeb36cca9a8f1148fa0a10725cae53de0a0aaece27f7c"
+    },
+    {
+      "environment_id": "09bcbe3f-5bdc-5bae-a90e-f6a492c7310a",
+      "geometry_sha256": "d5c3c270dae1b90dbbc4a036df0cdac18a8b9c26398fdeccfd25045be093b102",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-03",
+      "seed": 251627235,
+      "split_sha256": "1a652df3cec217036fddb8755d63076da7eff0a109e08d39a8ee0cc35770c5fc",
+      "truth_sha256": "c77cf408efe86c598ec9ce5e9f911f4987ec0819cfa601fa30873bd2870d35b0"
+    },
+    {
+      "environment_id": "52a7f3ff-4ec6-5cdd-84c5-c2c10621ea87",
+      "geometry_sha256": "b06c854471a3fc487422c3631e60a02d07bbd0b1a152177a4a8ce68ba00208bb",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-04",
+      "seed": 708214517,
+      "split_sha256": "d0570ea0f574273db68ea4cbdac11b263e90701a6fc40f218d580052e6c16833",
+      "truth_sha256": "71802f562fe79a520b0ecc0b44c59f9c3f14403752516ef51f87374981d65d62"
+    },
+    {
+      "environment_id": "ed40c8c5-5e77-566d-956c-42ef99f53ccc",
+      "geometry_sha256": "19d0eaeee3f6773b2be02a5bccffbe42661a253b3ba7ae143d6cb79f2dfbc338",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-05",
+      "seed": 2958334388,
+      "split_sha256": "c7bf2a09a4f778c59a0d1a251017f1dfab89f91dfe36eb5b1d9f6ff65bd326b7",
+      "truth_sha256": "5d5f999ebf12f0575566bd97a86eb8470c7353a4369d3d71993b19a6bb2a0ac9"
+    },
+    {
+      "environment_id": "e4b9be8b-146e-53ab-940e-93528ef855b9",
+      "geometry_sha256": "5049e4b565a6bf8e0a61526efa74c2b8dd44582f86126b07ae7eca25518779bf",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-06",
+      "seed": 2308230650,
+      "split_sha256": "247c2cd1186cca3a5302aa391d61f6ba7fa0834fa96056b3a2ccfc88a0cca6fd",
+      "truth_sha256": "531edfa1a492f0be80a1adec1dc5ca33d61ab2b7c4490292b6e92fbec72494f7"
+    },
+    {
+      "environment_id": "e807ad29-2313-5954-9b03-6ac87abfca98",
+      "geometry_sha256": "d24d7228703d2026e6fff57340c2ba51c6134f299f53dd14509892a16ca2b3d9",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-07",
+      "seed": 3164632634,
+      "split_sha256": "c8eb07b936b450bbdc955853423732b9a67775b502978966ed70602e231df4ff",
+      "truth_sha256": "f903a2cc755a5ac000ad2d73651fca3586ad574d8006cfa87fa6a95f91a9c6a6"
+    },
+    {
+      "environment_id": "529257f3-bd96-5f0c-9258-a7b7ef5b1298",
+      "geometry_sha256": "d9a16453e97ec670cac7f6f6ef2bb5d050f0f1f9380f85def60fd541f4b4e05c",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-08",
+      "seed": 147062109,
+      "split_sha256": "59444fbaeb33c5b8d53fd282f8f0eb65df47d9227a5ed228c0c03ab63b9a6cd2",
+      "truth_sha256": "9d403fa4adc2bb0e8feb388baa67e3439af0a07c0d9d51ea05072e1c70a812e6"
+    },
+    {
+      "environment_id": "67c8b8c5-b0d4-5a89-b436-f4f0ae23dbd5",
+      "geometry_sha256": "f6428d55dca11992389f5831c156d7d0a924d0ee92907fb2be529e20156e4a31",
+      "graph_version": "rook-context-v1",
+      "grid_version": "clipped-v1",
+      "id": "layout-09",
+      "seed": 430243951,
+      "split_sha256": "1e718c8ac46e505b083c783427a2fce8e451d2f4637678f406cefa5796ca950e",
+      "truth_sha256": "8f8401b58aa89ae3788f134d0fcf7ce24e740b47efbce75f1ee7142445815b0d"
+    }
+  ],
+  "mode": "sequential",
+  "packages": {
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1",
+    "pyproj": "3.8.0",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "shapely": "2.2.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "parameters": {
+    "gp_cap": 256,
+    "length_m": 65.0,
+    "max_distance_m": null,
+    "method": "gp",
+    "neighbors": 8,
+    "noise_sd": 0.044721359549995794,
+    "power": 2.0,
+    "regularization": 1.0
+  },
+  "policies": [
+    "random",
+    "coverage",
+    "uncertainty",
+    "cost",
+    "diversity"
+  ],
+  "python": "3.12.12",
+  "runtime_s": 34.580504799989285,
+  "schema_version": 1,
+  "seed": 41,
+  "settings": {
+    "budget": 8,
+    "diversity_m": 75.0,
+    "initial": 5,
+    "layouts": 10,
+    "length_m": 65.0,
+    "max_distance_m": null,
+    "missing_rate": 0.12,
+    "noise_sd": 0.04,
+    "schema_version": 1,
+    "sensor_sd": 0.02,
+    "side": 10
+  },
+  "split_hash": "b19352bec0734bfbb4876779e30b0d54ec6aea534b68aea112b23750a9ccf607",
+  "target": "synthetic activity in [0,1]"
+}

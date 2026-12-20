@@ -1,0 +1,9 @@
+{
+  "class_id": "music",
+  "model_id": "6841b54b-b9c0-5396-8919-5f9113d6ba66",
+  "clock": "created_at",
+  "start": "2026-12-20T00:00:00Z",
+  "end": "2026-12-21T00:00:00Z",
+  "input_origin": "synthetic",
+  "parameters": {"method": "gp", "length_m": 150, "noise_sd": 0.05, "max_distance_m": 300}
+}

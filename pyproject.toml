@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sonaris"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "alembic>=1.14",
+    "sqlalchemy>=2",
+    "pydantic>=2.10",
+    "fastapi>=0.115",
+    "uvicorn>=0.34",
+    "numpy>=2",
+    "scipy>=1.15",
+    "soundfile>=0.13",
+    "scikit-learn>=1.6",
+    "python-multipart>=0.0.20",
+    "pyarrow>=18",
+    "threadpoolctl>=3.5",
+]
+
+[project.scripts]
+sonaris = "sonaris.cli:main"
+
+[project.optional-dependencies]
+ml = ["tensorflow>=2.18"]
+geospatial = ["geopandas>=1", "shapely>=2.1", "pyproj>=3.7"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov",
+    "hypothesis",
+    "httpx",
+    "ruff",
+    "mypy",
+    "hatchling>=1.27",
+    "shapely>=2.1",
+    "pyproj>=3.7",
+    "types-shapely>=2.2.0.20261204",
+    "psutil>=7.2.2",
+    "types-psutil>=7.2.2.20261217",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["sonaris", "backend", "benchmark"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/sonaris", "/backend", "/benchmark", "/tests", "/fixtures", "/README.md", "/LICENSE", "/uv.lock"]
+
+[tool.mypy]
+strict = true
+files = ["sonaris", "backend", "benchmark", "tests", "scripts", "fixtures"]
+
+[[tool.mypy.overrides]]
+module = ["soundfile","scipy.*","sklearn.*","pyarrow.*","threadpoolctl"]
+ignore_missing_imports = true
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

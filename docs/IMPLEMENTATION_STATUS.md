@@ -1,0 +1,299 @@
+# Implementation status
+
+## Phase 3 · PASS · 2026-12-20
+
+All Phase 3 gates passed locally. No Git commit exists. Tested uv.lock
+SHA-256 `1FF5FAF6B7AF4DFB6C345014AD5232FFE212D2BB3ECC3E54B7BC99E71828817C`.
+Windows x64, Intel Core i5-1235U, CPython 3.12.12, uv 0.9.2, NumPy 2.5.5,
+SciPy 1.18.1, scikit-learn 1.10.0, psutil 7.2.2. CPU only.
+
+### Delivered
+
+Added sonaris/inference contracts, estimators, spatial evaluation and
+masked NPZ fields. Added sonaris/storage/reconstruction.py, revision 0004,
+backend/app/reconstruction.py, CLI reconstruct, optional UTC recording
+start, source snapshots and dependent run removal on recording deletion.
+Updated graph imports, development dependencies, lock, CI, tests, example
+configuration, two demo scripts, README, audio and [reconstruction guide](RECONSTRUCTION.md).
+The target is a per-recording raw class-score proxy. Separate observed
+evidence, estimates, uncertainty kinds and abstention reasons survive reload.
+
+### Verification
+
+All commands below exited 0 after fixes.
+
+| Command | Evidence |
+| --- | --- |
+| `uv run --locked sonaris init` | Workspace upgraded from revision 0003 to 0004. Fresh and repeated init passed in tests |
+| `uv run --locked pytest -q tests/test_inference.py -k exact_and_ties --tb=short` | 1 passed, 18 deselected |
+| `uv run --locked pytest -q tests/test_inference.py --tb=short` | 19 passed, including weighted graph solutions, solver failure, empty components, GP cap, holdout isolation, bin boundaries and artifact cleanup |
+| `uv run --locked pytest -q --cov=sonaris --cov=backend --cov-branch --tb=short` | 85 passed, 0 skipped, 76.68 s, 90% combined coverage |
+| `uv run --locked ruff check sonaris backend tests scripts fixtures` and `uv run --locked ruff format --check sonaris backend tests scripts fixtures` | Both clean |
+| `uv run --locked mypy` | Strict checks passed for 42 files |
+| `uv run --locked python scripts/smoke.py` | Health and readiness 200 at revision 0004 |
+| `uv run --locked python scripts/reconstruction_smoke.py` | 1,600-cell comparison, measurements below |
+| `uv run --locked sonaris reconstruct --environment 59b0dc79-6e4a-5b08-a7eb-73d76facd849 --config fixtures/reconstruction.json --seed 31` | Run ec9abd2f-78c1-41d1-aefa-b5ed4d5cead0, one located recording, 122 supported and 1,478 abstaining cells |
+| `uv run --locked python scripts/reconstruction_api.py` | HTTP 201, run 849b32bd-e221-4138-b61b-567133cf7136. Reloaded all 1,600 predictions and SD values after restart, verified 56,564-byte artifact and SHA-256 |
+| `uv build --no-build-isolation` | Source archive and wheel built. Python zipfile inspection confirmed estimators, migration and route module. SQLite foreign_key_check returned no rows |
+
+Initial mypy exit 1 for NPZ keyword typing was resolved by explicitly
+disabling pickle on write. The first inference suite exited 1 with 18
+passes and a single-neighbour IDW rounding failure. Returning the sole
+score directly fixed the error without relaxing equality. The default
+sandbox shell failed to start with Windows error 3. Commands ran in
+the approved host shell.
+
+### Measured synthetic spatial holdout
+
+[Full measurement JSON](phase3-measurements.json) records seed 31, split
+digest, timings, coverage and errors. Same 64 training cells, 320 held-out
+eastern cells, fixed hyperparameters and no tuning for all five methods.
+All methods supported all 320 test cells. Errors are in unitless score units.
+
+| Method | MAE | RMSE |
+| --- | ---: | ---: |
+| Nearest neighbour | 0.196249 | 0.213653 |
+| IDW | 0.203272 | 0.227161 |
+| Context gradient boosting | 0.174009 | 0.199976 |
+| Graph Laplacian | 0.184449 | 0.216363 |
+| Gaussian process | 0.066200 | 0.088083 |
+
+All methods together took 2.902 s, or 10.931 s including grid compilation
+after imports. Peak process working set was 156,471,296 bytes, measured
+with Windows peak_wset. Both targets (60 s, 2 GB) passed. The full suite
+ran concurrently during this measurement. A separate earlier smoke run
+took 1.276 s including grid compilation and peaked at 159,301,632 bytes.
+Errors and split digest matched. The analytic three-cell graph solved
+to [0.25, 0.50, 0.75] with relative residual below 1e-12.
+
+Nominal 95% GP intervals covered 320/320 synthetic targets with mean
+width 0.691759. This is wide coverage on one layout, insufficient to
+claim calibration. No Brier or ECE was computed for raw scores.
+
+### Limits and handoff
+
+No open Phase 3 blockers. There is only one located local input, a generated
+tone without capture time. The persisted demo explicitly uses ingestion
+time, synthetic origin, a 300 m cutoff and the existing YAMNet score.
+No independent field-data holdout was available. No claim of real-world
+accuracy, physical level or source location. Hosted CI and Linux remain
+unverified. GP fits reject more than 256 training cells per component.
+Phase 4 requires a separate instruction and the verified reconstruction
+contracts. No active sampling or Phase 4 implementation was started.
+
+## Phase 2 · PASS · 2026-12-20
+
+All six Phase 2 gates passed locally on Windows x64. No commit exists.
+Tested uv.lock SHA-256
+`DF2F4413D5B3F493C2816FC592DFAFC186838521A939A0F4D92939334AECBDC0`.
+Python 3.12.12, uv 0.9.2, Shapely 2.2.0, PyProj 3.8.0, GeoPandas 1.2.1
+in the geospatial extra, SciPy 1.18.1 and NumPy 2.5.5.
+
+### Delivery
+
+Added sonaris/geospatial, sonaris/graph, storage/spatial.py, revision 0003
+and backend/app/spatial.py. Shared atomic artifact writes and transactions
+now live in sonaris/storage. Updated CLI, audio integration, configuration,
+dependencies, CI, fixtures, scripts, tests, README and [spatial guide](SPATIAL.md).
+The new migration preserves unlocated recordings. Imports require source,
+license and attribution. The original synthetic GeoJSON is included in fixtures.
+No live map services or external data were used.
+
+### Commands and evidence
+
+The following final checks each exited 0. The default development group
+includes projection dependencies. The real audio integration ran in .venv-ml.
+
+| Command | Result |
+| --- | --- |
+| `uv sync --locked --extra geospatial`, `uv lock -q` | Geospatial installation and lock refresh succeeded |
+| `uv run --locked python fixtures/neighbourhood.py` | Original synthetic input generated once, SHA-256 dfb2ab470d44eae2c15ce325925c7da6ae016974f9ee84aff6f6a00d0b2c6097 |
+| `uv run --locked sonaris init` | Upgraded local revision 0002 to 0003. Tests also exercised new databases and repeat init |
+| `uv run --locked sonaris import-env --input fixtures/neighbourhood.geojson --name Synthetic --attribution SONARIS --cell-size-m 25` | Stable environment 59b0dc79-6e4a-5b08-a7eb-73d76facd849, graph 104e93e3-a076-5346-979f-50e07427a558 |
+| `uv run --locked python scripts/spatial_smoke.py` | Repeat POST 201 in 1.118 s, restarted service, read all pages, exported 1,005,599 bytes with HTTP 200 |
+| `uv run --locked --extra ml --extra geospatial sonaris analyze --input data/tone.wav --synthetic-input --environment 59b0dc79-6e4a-5b08-a7eb-73d76facd849 --longitude 3.0001 --latitude 9.0467` | Real YAMNet classified synthetic audio. Cell ac6b5f93-7abe-5a0e-84be-541cd9f506a6 assigned, four prior recordings remained unlocated, SQLite foreign_key_check returned no rows |
+| `uv run --locked pytest -q tests/test_spatial.py --tb=short` | 24 passed, including deterministic Hypothesis cases, boundary ties, holes, disconnected parts, invalid inputs, retention isolation and reload |
+| `uv run --locked pytest -q --cov=sonaris --cov=backend --cov-branch --tb=short` | 66 passed in 16.52 s, no skips, 89% combined coverage |
+| `uv run --locked ruff check sonaris backend tests scripts fixtures`, `uv run --locked ruff format --check sonaris backend tests scripts fixtures`, `uv run --locked mypy` | Clean lint, formatting and strict typing across 32 files |
+| `uv run --locked python scripts/smoke.py` | Health and readiness returned 200, revision 0003 |
+| `uv build --no-build-isolation` | Source archive and wheel built. Python zipfile inspection confirmed migration and spatial modules |
+
+The synthetic square in EPSG:32631 yielded 999,999.9999998836 m²,
+1,600 clipped 25 m cells and 3,120 unique positive undirected edges.
+One component, no isolates, 6,240 symmetric adjacency entries and 7,840
+Laplacian entries. Maximum absolute row sum below 1e-12. The 25 m spacing
+and 112.5 m road-distance checks passed within 1e-6 m. A separate fixture
+retained three isolated components. A final Python equality check of
+spatial.load against compile_grid passed for the entire fixture including
+all contexts and weights. Saved the verified export to data/phase2-grid.geojson.
+
+Initial spatial run exited 1 with 21 passes and a repeatability failure.
+Normalized numeric defaults to make implicit and explicit options identical.
+Initial type checks exited 1 for missing stubs and projection signatures.
+Installed types-shapely, used a typed XY array transformation and made
+polygon serialization explicitly two-dimensional. Resolved the initial
+lint finding and reran focused and full checks. The sandbox shell failed
+to start with Windows error 3. Checks ran through the approved host shell.
+
+### Limits and handoff
+
+No open Phase 2 blockers. The importer is limited to the documented local
+GeoJSON profile, one UTM band and hemisphere, and 10 km per axis.
+OSM import is optional and remains unimplemented. No hosted CI or Linux
+run was performed. The graph encodes neighbourhood similarity only.
+Phase 3 would require this persisted grid and graph, appropriately supported
+observations and a separate instruction. No reconstruction was started.
+
+## Phase 1 · PASS · 2026-12-20
+
+All Phase 1 acceptance checks passed locally on Windows x64. No Git commit
+exists. Tested uv.lock SHA-256
+`1B1B70BCEFCE93E3C12E68EA670EC3E8F9A814AB1D735124EA2CA1013B4D1525`.
+Phase 0 versions still apply, with NumPy 2.5.5, SciPy 1.18.1,
+SoundFile 0.14.0, scikit-learn 1.10.0, python-multipart 0.0.37
+and optional TensorFlow 2.22.0 CPU.
+
+### Delivered
+
+Added sonaris/acoustic for bounded WAV/FLAC decode, digital features,
+model contract, verified TFLite YAMNet, taxonomy v1, temporal grouping
+and group-aware evaluation. Added sonaris/storage/audio.py and Alembic
+0002 for transactional writes, lookup, opt-in raw artifacts and deletion.
+Extended CLI, settings and backend with bounded synchronous upload and
+analysis. Updated dependencies, lock, exclusions, CI, generator, tests,
+README, [audio guide](AUDIO.md) and [asset manifest](ASSETS.md).
+The local development workspace was upgraded from 0001 to 0002.
+
+### Verification
+
+Each grouped command below exited 0 unless explicitly marked.
+Use the exact model installation command in the [audio guide](AUDIO.md).
+ML checks used UV_PROJECT_ENVIRONMENT=.venv-ml and the locked ml extra.
+
+| Command | Observed outcome |
+| --- | --- |
+| `uv sync --locked --extra ml`, `uv run --locked --extra ml sonaris init` | Ready at revision 0002 |
+| `uv run --locked --extra ml sonaris model install` with pinned arguments | Published hash matched, model UUID recorded in manifest |
+| `uv run --locked --extra ml python fixtures/generate.py data/tone.wav` | 22,050 samples, one channel, 1,000 ms |
+| `uv run --locked --extra ml sonaris analyze --input data/tone.wav --synthetic-input` | Real inference, recording 94eaa084-1293-4002-ae01-b03c8b8d18bb, original RMS 0.158114 FS |
+| `uv run --locked --extra ml python scripts/audio_smoke.py data/tone.wav` | Upload 201, analysis 200, fresh service reload 200 with exact equality, recording 92fb77c1-e906-4a27-b7e8-52abaf88c9ec |
+| `.venv\\Scripts\\sonaris.exe analyze --input data/tone.wav` in an unprovisioned root | Expected exit 1, MODEL_UNAVAILABLE. API equivalent returned 503 |
+| `uv run --locked pytest -q -k test_upload --tb=short` | 1 passed, 41 deselected |
+| `uv run --locked pytest -q --cov=sonaris --cov=backend --cov-branch --tb=short` | 42 passed in 18.20 s, 0 skipped, 88% combined coverage |
+| `uv run --locked ruff check sonaris backend tests scripts fixtures` and `uv run --locked ruff format --check sonaris backend tests scripts fixtures` | Both clean |
+| `uv run --locked mypy` | Strict checks passed for 21 files |
+| `uv run --locked python scripts/smoke.py` | Health and readiness 200 |
+| `uv build --no-build-isolation` | Source archive and wheel built. Wheel inspection passed for taxonomy, revision 0002 and excluded media, weights and database |
+
+Real YAMNet emitted 521 raw scores for each of [0,975) and [480,1000)
+ms. Both retained seven independent family scores. The final demo marks
+input_origin synthetic and retained no raw artifact. Earlier development
+probes of the same generated file used unspecified input origin.
+
+The separate test_evaluate synthetic benchmark used three held-out generated
+signals and two positive examples per supported tag. FixtureModel decoded
+440 Hz as music and 880 Hz as horns_alerts by construction. Each tag had
+F1 1.0 and AP 1.0, macro-F1 1.0 and mAP 1.0 at threshold 0.5. Five unsupported
+classes returned null. This checks metric plumbing only. No YAMNet accuracy,
+temporal validation or real UrbanSound8K benchmark is claimed.
+
+Initial live upload failed with HTTP 500 and mypy exit 1 because FormData
+required explicit close. Replaced context-manager usage with finally cleanup.
+Initial audio tests had 18 passes and one failure (exit 1) due to SQLite JSON
+rounding. Reading REAL columns directly fixed the regression. Fixed lint
+findings and reran all checks. Host shell used after sandbox startup error 3.
+
+### Limits and handoff
+
+No Phase 1 blockers. The pinned interpreter emitted a deprecation warning.
+This model exposes no embeddings to cache. One pending upload per process,
+120-second in-memory expiry, no durable queue. Real dataset rights and
+accuracy remain unverified. Hosted CI and Linux were not run. No weights
+or recordings are included in the wheel. Phase 2 requires a separate
+instruction and the verified recording and observation contracts. Stopped
+before spatial implementation.
+
+## Phase 0 · PASS · 2026-12-20
+
+All six foundation gates passed locally on Windows x64. Started from an empty
+folder without Git history or AGENTS.md. Initialized main locally. No commit
+hash yet. SHA-256 of uv.lock as tested is
+`32EF8C7E95655590CC3C4230F783204E67EFD9B3226ADAFC0207BAB02A865020`.
+
+Both v1.0 specifications were read from the supplied Downloads paths.
+[ADR-001](ADR-001.md) records the runtime choices and frozen CLI signatures.
+No incompatible changes.
+
+### Delivery
+
+- Python package and backend, configuration, UUID artifact paths, evidence
+  enums, job schema, JSON errors, loopback health and readiness.
+- Alembic workspace migration, SQLite WAL, init and doctor. Tests verify that
+  a second init preserves the UUID and timestamp, a future revision fails
+  readiness and an absent database stays absent during probes.
+- Locked core/dev and optional extras, CI for Windows and Linux, smoke script,
+  contract fixture, research, benchmark and frontend directories, README,
+  AGENTS.md, environment example, Git exclusions and proposed license.
+
+### Evidence
+
+Windows x64, Git 2.51.0.windows.1, uv 0.9.2, CPython 3.12.12, SQLite 3.50.4,
+SQLAlchemy 2.1.10, Alembic 1.20.1, Pydantic 2.14.4, FastAPI 0.168.3,
+Uvicorn 0.58.0, pytest 9.2.0, Ruff 0.17.8, mypy 2.5.0.
+Detected Node 22.20.0 and npm 11.21.3.
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| `uv lock` and `uv sync --locked` | 0 each | 74 packages resolved, fresh .venv installed 41 including SONARIS |
+| `uv run --locked sonaris init` and `uv run --locked sonaris doctor` | 0 each | ready, revision 0001, repeated successfully |
+| `uv run --locked ruff check sonaris backend tests scripts` | 0 | clean |
+| `uv run --locked ruff format --check sonaris backend tests scripts` | 0 | 11 formatted files |
+| `uv run --locked pytest -q -k invalid_root` | 0 | 9 passed, 14 deselected |
+| `uv run --locked pytest -q --cov=sonaris --cov=backend --cov-branch --tb=short` | 0 | 23 passed in 5.66 s, no skips, 98% combined coverage, 23/24 branches covered |
+| `uv run --locked mypy` | 0 | strict, 11 files clean |
+| `uv run --locked python scripts/smoke.py` | 0 | live HTTP 200 for healthz and readyz, revision 0001 |
+| `uv build --no-build-isolation` | 0 | 0.1.0 sdist and wheel |
+
+First full run had lint and mypy exits 1 and pytest exit 1 (22 passed,
+one failed). The OS rejected an embedded NUL before validation. Tested
+invalid values directly, typed the mixed test cases, fixed lint findings
+and switched to HTTPX ASGI transport to remove a test client deprecation.
+The table records the subsequent successful runs. The sandbox shell failed
+to launch with Windows error 3, so verification used the approved host shell.
+
+Additional clean wheel check in PowerShell, each command exited 0.
+The isolated interpreter loaded the packaged migrations and returned both
+HTTP 200 responses outside the source directory.
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT='.venv-wheel'
+uv sync --locked --no-dev --no-install-project
+uv pip install --python .venv-wheel\Scripts\python.exe --no-deps dist\sonaris-0.1.0-py3-none-any.whl
+$env:SONARIS_DATA_ROOT="$PWD\data\wheel"
+Push-Location .venv-wheel
+.\Scripts\sonaris.exe init
+.\Scripts\python.exe -I ..\scripts\smoke.py
+Pop-Location
+```
+
+Separate compatibility check in a fresh PowerShell session, both exits 0.
+TensorFlow 2.22.0 returned 3 on CPU.
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT='.venv-ml'
+uv sync --locked --no-dev --extra ml --no-install-project -q
+.\.venv-ml\Scripts\python.exe -c "import tensorflow as tf; print(tf.__version__, tf.reduce_sum([1,2]).numpy())"
+```
+
+### Boundaries and handoff
+
+No open Phase 0 blockers. Hosted CI and Linux execution remain unverified.
+The geospatial extra was resolved only. No model weights, datasets, audio
+processing, worker or UI were installed as features. Readiness covers only
+this phase. Apache-2.0 awaits owner choice. No third-party distribution
+rights are assumed.
+
+Phase 1 requires explicit instruction after this checkpoint. Use authorized
+audio or original fixtures and verify model weights, taxonomy, hash and
+license before claiming real inference. Missing weights block that later
+real-ML gate. Phase 1 has not started.

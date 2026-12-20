@@ -1,0 +1,27 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.2"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check sonaris backend benchmark tests scripts fixtures
+      - run: uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short
+      - run: uv run --locked sonaris init
+      - run: uv run --locked sonaris doctor
+      - run: uv run --locked python scripts/smoke.py
+      - run: uv run --locked python scripts/spatial_smoke.py
+      - run: uv run --locked python scripts/reconstruction_smoke.py
+      - run: uv run --locked sonaris benchmark --config fixtures/benchmark-fast.json --seed 41 --output data/ci-bench
+      - run: uv build --no-build-isolation

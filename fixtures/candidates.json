@@ -1,0 +1,47 @@
+{
+  "held_out": [],
+  "candidates": [
+    {
+      "cell_id": "f11dba0d-fd9d-5ddd-b403-f94809929770",
+      "cost": 1,
+      "accessible": true,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "cell_id": "56029884-4e9b-5189-9433-4d471795c63c",
+      "cost": 1,
+      "accessible": true,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "cell_id": "7c2ae555-1ae9-50c5-b227-7a9ebf55d502",
+      "cost": 2,
+      "accessible": true,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "cell_id": "4435fc9d-8fd4-51a8-b3ff-6c434f7afa0d",
+      "cost": 1,
+      "accessible": true,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "cell_id": "0fcb7a38-a408-5c3f-b851-87ae4610c820",
+      "cost": 3,
+      "accessible": true,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "cell_id": "8c989371-7e6f-54e0-a87e-0530dc6b5039",
+      "cost": 2,
+      "accessible": true,
+      "private": false,
+      "unsafe": false
+    }
+  ]
+}
