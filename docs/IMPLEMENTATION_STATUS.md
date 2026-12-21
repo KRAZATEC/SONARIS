@@ -1,5 +1,71 @@
 # Implementation status
 
+## Phase 5 · PASS locally · 2026-12-21
+
+Code checkpoint `7b32e3f12f5368f4c5513f12849577f3af09f44b`.
+Windows x64, Intel Core i5-1235U, Python 3.12.12, uv 0.9.2. Unchanged
+uv.lock SHA-256 `089741A1D9C0DF50015CFB06A76C9D51EFF3B902D9A5F72F83D4D0550F56727E`.
+Phase 2 geometry and the Phase 4 research MVP were present at kickoff.
+
+### Scope and checks
+
+Added sonaris/physics and sonaris/simulation, checked SQLite snapshots and
+results in migration 0006, scenario API and completed job responses,
+simulate CLI, analytical fixture, smoke benchmark, regression tests, README
+and [scenario guide](SCENARIOS.md). Version point-v1 uses explicit
+metre coordinates, SPL reference, weighting, band and UTC schedules.
+Scenarios preserve source IDs and baseline geometry, with immutable edits
+to energy, schedules and screens. No recording or classifier input is used.
+
+Final commands below exited 0. Windows sandbox launch error 3 required
+approved host execution. Initial lint and type checks exited 1. Fixed
+import ordering, dictionary style, a CLI run-name collision and an
+untyped fixture return. Switched the API test to async HTTPX transport
+after a deprecation warning.
+
+- `uv sync --locked`, `uv run --locked sonaris init` and
+  `uv run --locked sonaris doctor` passed with revision 0006 after 0005.
+  `uv run --locked python scripts/smoke.py` returned 200 for health and readiness.
+- `uv run --locked sonaris simulate --scenario fixtures/scenario.json --seed 41`
+  produced SIMULATED output with input SHA-256
+  `09ec93d2d6ece98384e7f0269a6f252282e5d909d1eb1210db9a6ed1307f8836`.
+  At 1, 2 and 4 m the changes were −3.01030, −3.01030 and −8.01030 dB.
+  The fourth receiver had no coordinates and returned unsupported with null delta.
+- `uv run --locked python scripts/physics_smoke.py` checked nine values
+  against closed-form constants. Maximum absolute error was 7.532e−13 dB.
+  Across 20 warm CPU comparisons of 1,600 receivers, two sources and one
+  intervention wall, final p50 was 43.05 ms and p95 was 78.97 ms with
+  38,084,608 bytes peak process working set. An earlier run measured
+  81.34 ms and 131.12 ms respectively. Timing excludes I/O.
+- `uv run --locked pytest -q tests/test_simulation.py --tb=short` passed 19
+  tests in 5.01 s. Covered distance doubling (−6.02060 dB), equal independent
+  levels (+3.01030 dB), clamping, air loss, wall and building intersections,
+  incompatible units and invalid ranges, factors and schedules, explicit
+  silence, zero-change identity, monotonic energy reduction, bounds,
+  deterministic replay, API restart and checksum rejection.
+- `uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short`
+  passed 117 tests in 28.38 s with zero skips. Combined coverage was 91%,
+  physics 100%, simulation 97%, scenario storage 94% and routes 93%.
+- `uv run --locked ruff check sonaris backend benchmark tests scripts fixtures`,
+  `uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures`
+  and `uv run --locked mypy` passed across 58 files.
+- `uv build --no-build-isolation` built the sdist and wheel. With
+  UV_PROJECT_ENVIRONMENT=.venv-check5, ran
+  `uv sync --locked --offline --no-dev --no-install-project -q` and
+  `uv pip install --offline --python .venv-check5/Scripts/python.exe --no-deps dist/sonaris-0.1.0-py3-none-any.whl`.
+  From outside the source import root, installed CLI init and simulate
+  passed with a fresh database, matching fingerprint and demo deltas.
+
+### Limits and stop
+
+These are analytical and synthetic checks only. No regulatory accuracy,
+causal effect or real material loss is established. The optional road
+approximation is deferred. Geometry supports finite walls and axis-aligned
+building boxes on flat ground. No reflections, diffraction, rerouting or
+sensitivity sweep. Bounded runs complete synchronously. Hosted CI and
+Linux were not exercised. Phase 5 gates passed. Phase 6 requires this
+checkpoint and a separate user request. No Phase 6 work started.
+
 ## Phase 4 · PASS locally · 2026-12-20
 
 Code checkpoint `958104e6cd7a9593c58f36f39f886e516f96a4ac` includes previously
