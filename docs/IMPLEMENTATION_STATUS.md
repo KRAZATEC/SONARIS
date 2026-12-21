@@ -1,5 +1,91 @@
 # Implementation status
 
+## Phase 8 · PASS locally · 2026-12-21
+
+Code checkpoint `b5dd9595b263277e3cb5bae3a88873b90fb70ffd`, following Phase 7 checkpoint bea3a44.
+Windows x64, CPython 3.12.12, uv 0.9.2, Node 22.20.0, Three.js 0.180.0,
+Playwright 1.66.1 with installed Chromium build 1248 and software WebGL 2.
+OpenAPI SHA-256 `BDC6281FA0A4A07C7E1C6207E306BEAC310F76966F32BA379D9DF284CE9F9473`.
+Frontend lock SHA-256 `A5846D118D3F7E15E7F8F7E2DA56B2BA7F1AE796D86392673330C3791EEACB9F`.
+
+### Delivered and reviewed
+
+[Acoustic World](WORLD.md) adds a lazy Three.js route, point-v1 listener
+and receiver comparisons, procedural Web Audio, an offline Meridian scene,
+completed-run retrieval and portable static scene import/export. The API
+rebuilds geometry and simulated results locally. It never resolves asset
+URIs. Scene code, tests, generated contracts, npm lock and guide changed.
+No changes to existing storage, dependencies in uv.lock or model weights.
+
+- Seed 41 produced 376 shapes, 432 receivers and a 294,031-byte compact
+  exchange. Mesh SHA-256 `2758909deef4fa1ed4dbf006e2a0dfc9f5006b6297cddb7eff3e065b3121e732`.
+  Source and listener mapped to (−150.0608, 1.5, 49.0174) and
+  (−125.0504, 1.5, 25.0081) render metres. Baseline ear readout 44.20
+  dB(A), 25% energy scenario 6.02 dB lower. This is illustrative simulation.
+- Verified a saved run with matching environment, canonical GLB coordinates,
+  exchange replay, malformed assets, rejected URI and type changes, missing
+  runs and fallback navigation. Browser probes saw no initial AudioContext,
+  signal peak above 0.0001 after Play, panner rolloff 0, heading change,
+  clear to 900 Hz occlusion and zero active contexts after mute, reset and
+  exit. Checked export and reimport, master, mobile and movement
+  controls, the 2D workflow without WebGL and a browser without Web Audio.
+- Inspected [desktop](phase8/world.png), [district](phase8/district.png)
+  and [mobile](phase8/world-mobile.png) browser captures. Adjusted camera
+  clipping and marker scaling for the distant overview.
+- Optional CIVICSCENE subset verified against the local Block v1 schema
+  and Aster node 0-North using a read-only Python check. With a test anchor
+  of 3° E, 9° N the projected area was 4.79616 m² and height 2.9 m.
+  No third-party scene included. Only grounded wall and obstacle boxes
+  are supported. See the guide for version and scope.
+
+### Verification
+
+Final commands exited 0. Host execution followed Windows sandbox startup
+error 3. Initial Ruff and mypy issues were corrected, including heterogeneous
+test dictionaries. An intermediate browser run passed 4/5 and exited 1
+because the occlusion text matched both the readout and the assumptions.
+Changed the selector to exact text and reran.
+
+- `uv sync --locked`, `uv run --locked ruff check sonaris backend benchmark tests scripts fixtures`,
+  `uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures`
+  and `uv run --locked mypy` passed, 75 files checked.
+- `uv run --locked pytest tests/test_world.py -q --tb=short` passed 3/3.
+  `uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short`
+  passed 130 tests in 109.28 s, zero skips. Combined coverage 90%,
+  world.py 88% and civic.py 93%.
+- `uv run --locked python scripts/contract.py` and
+  `npm --prefix contracts run generate` regenerated contracts.
+  `npm --prefix contracts ci --offline --ignore-scripts`,
+  `uv run --locked python scripts/contract.py --check` (32 paths) and
+  `npm --prefix contracts run check` passed.
+- `npm --prefix frontend ci --offline --no-audit --no-fund` installed
+  171 packages. `npm --prefix frontend run typecheck`,
+  `npm --prefix frontend run lint` and `npm --prefix frontend run build`
+  passed. Final Vite build took 13.69 s with a 142.35 kB gzip World chunk.
+- `npm --prefix frontend run e2e` used SONARIS_CHROME pointing to local
+  Chromium and SONARIS_PYTHON pointing to the project interpreter.
+  With .venv and no weights 5/5 passed in 1.4 min. With .venv-studio
+  and SONARIS_TEST_MODEL=data/yamnet.tflite 5/5 passed in 2.0 min with zero skips.
+- With SONARIS_DATA_ROOT=data/phase8-check, `uv run --locked sonaris init`
+  and `uv run --locked sonaris doctor` reported ready, revision 0007.
+  `uv run --locked python scripts/smoke.py` returned 200 for health and
+  readiness. The same command with spatial_smoke.py, reconstruction_smoke.py
+  and physics_smoke.py yielded 3,120 edges, 159,895,552 peak process bytes
+  and maximum analytical error 7.532e−13 dB respectively.
+  `uv run --locked sonaris benchmark --config fixtures/benchmark-fast.json --seed 41 --output data/phase8-check/fast`
+  produced 40 trajectories and 160 rows in 1.335 s.
+  `uv build --no-build-isolation` built sdist and wheel. ZIP inspection
+  confirmed the packaged fixture and both Python modules.
+
+### Limits and stop
+
+No open Phase 8 blocker. Verified software rendering and Web Audio signal
+and lifecycle in Chromium. Physical listening, calibrated sound pressure
+and other browser engines remain unverified. The exchange is a bounded
+canonical GLB profile for supported point scenarios. Other runs retain
+the 2D tools. Phase 9 requires the prior gates or explicit approved
+exceptions and a separate request. Stopped at Phase 8.
+
 ## Phase 7 · PASS locally · 2026-12-21
 
 Code checkpoint `442d954adb79a092eaea2a3caefeae1f19a63043`, following Phase 6
