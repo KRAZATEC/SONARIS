@@ -98,6 +98,7 @@ export const routes = [
   "Reconstruction",
   "Sampling",
   "Scenarios",
+  "Acoustic World",
   "Research",
   "Settings",
 ] as const;
@@ -107,10 +108,12 @@ export const url = (route: Route) =>
 export function go(route: Route) {
   location.hash = url(route);
 }
-export function download(data: unknown, name: string) {
+export function download(data: unknown, name: string, indent = 2) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    new Blob([JSON.stringify(data, null, indent)], {
+      type: "application/json",
+    }),
   );
   a.download = name + ".json";
   a.click();

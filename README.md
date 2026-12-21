@@ -1,5 +1,13 @@
 # SONARIS
 
+## Phase 8 - Acoustic World
+
+Follow the Studio startup commands below, then open
+[Acoustic World](http://127.0.0.1:5173/#/acoustic-world). Explore the
+procedural city or open a completed Scenario Lab run. Press Play to
+enable illustrative synthesized audio. See the [scene guide](docs/WORLD.md)
+for local import, limits and the optional CIVICSCENE adapter.
+
 ## Phase 7 · 2D Acoustic Studio
 
 Start in the project root with Python 3.12, uv and Node 22.

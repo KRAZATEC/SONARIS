@@ -1,6 +1,220 @@
 {
   "components": {
     "schemas": {
+      "Asset-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "attribution": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "axes": {
+            "const": "ENU to glTF +X east +Y up -Z north",
+            "title": "Axes",
+            "type": "string"
+          },
+          "bounds_enu": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/P"
+              },
+              {
+                "$ref": "#/components/schemas/P"
+              }
+            ],
+            "title": "Bounds Enu",
+            "type": "array"
+          },
+          "enu_to_render": {
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Enu To Render",
+            "type": "array"
+          },
+          "geojson": {
+            "maxLength": 500000,
+            "title": "Geojson",
+            "type": "string"
+          },
+          "geometry_sha256": {
+            "title": "Geometry Sha256",
+            "type": "string"
+          },
+          "glb_base64": {
+            "maxLength": 1400000,
+            "title": "Glb Base64",
+            "type": "string"
+          },
+          "license": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "media_type": {
+            "const": "model/gltf-binary",
+            "title": "Media Type",
+            "type": "string"
+          },
+          "mesh_sha256": {
+            "title": "Mesh Sha256",
+            "type": "string"
+          },
+          "origin_wgs84": {
+            "$ref": "#/components/schemas/P"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario-Input"
+          },
+          "schema_version": {
+            "const": "sonaris-city-1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "units": {
+            "const": "m",
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "units",
+          "axes",
+          "enu_to_render",
+          "origin_wgs84",
+          "bounds_enu",
+          "geometry_sha256",
+          "mesh_sha256",
+          "media_type",
+          "glb_base64",
+          "geojson",
+          "attribution",
+          "license",
+          "scenario"
+        ],
+        "title": "Asset",
+        "type": "object"
+      },
+      "Asset-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "attribution": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "axes": {
+            "const": "ENU to glTF +X east +Y up -Z north",
+            "title": "Axes",
+            "type": "string"
+          },
+          "bounds_enu": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/P"
+              },
+              {
+                "$ref": "#/components/schemas/P"
+              }
+            ],
+            "title": "Bounds Enu",
+            "type": "array"
+          },
+          "enu_to_render": {
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Enu To Render",
+            "type": "array"
+          },
+          "geojson": {
+            "maxLength": 500000,
+            "title": "Geojson",
+            "type": "string"
+          },
+          "geometry_sha256": {
+            "title": "Geometry Sha256",
+            "type": "string"
+          },
+          "glb_base64": {
+            "maxLength": 1400000,
+            "title": "Glb Base64",
+            "type": "string"
+          },
+          "license": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "media_type": {
+            "const": "model/gltf-binary",
+            "title": "Media Type",
+            "type": "string"
+          },
+          "mesh_sha256": {
+            "title": "Mesh Sha256",
+            "type": "string"
+          },
+          "origin_wgs84": {
+            "$ref": "#/components/schemas/P"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario-Output"
+          },
+          "schema_version": {
+            "const": "sonaris-city-1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "units": {
+            "const": "m",
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "units",
+          "axes",
+          "enu_to_render",
+          "origin_wgs84",
+          "bounds_enu",
+          "geometry_sha256",
+          "mesh_sha256",
+          "media_type",
+          "glb_base64",
+          "geojson",
+          "attribution",
+          "license",
+          "scenario"
+        ],
+        "title": "Asset",
+        "type": "object"
+      },
       "Assignment": {
         "additionalProperties": false,
         "properties": {
@@ -1748,6 +1962,22 @@
         ],
         "type": "string"
       },
+      "P": {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "type": "array"
+      },
       "Page": {
         "additionalProperties": false,
         "properties": {
@@ -2700,6 +2930,43 @@
         "title": "Settings",
         "type": "object"
       },
+      "Shape": {
+        "additionalProperties": false,
+        "properties": {
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "building",
+              "road",
+              "vegetation",
+              "water",
+              "boundary"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rings": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/P"
+              },
+              "type": "array"
+            },
+            "title": "Rings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "rings",
+          "height_m"
+        ],
+        "title": "Shape",
+        "type": "object"
+      },
       "Source-Input": {
         "additionalProperties": false,
         "properties": {
@@ -2987,6 +3254,82 @@
           "metadata"
         ],
         "title": "Upload",
+        "type": "object"
+      },
+      "World": {
+        "additionalProperties": false,
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/Asset-Output"
+          },
+          "assumptions": {
+            "default": [
+              "Illustrative simulated auralization. No recorded or recovered sound.",
+              "Flat terrain. Missing building heights use 12 m. A building crossing adds one illustrative 900 Hz low-pass filter.",
+              "Field levels use the point model. Listening gain is relative, limited and uncalibrated."
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "audio_credit": {
+            "const": "SONARIS procedural filtered noise v1 / CC0-1.0",
+            "default": "SONARIS procedural filtered noise v1 / CC0-1.0",
+            "title": "Audio Credit",
+            "type": "string"
+          },
+          "listener": {
+            "$ref": "#/components/schemas/P"
+          },
+          "receivers": {
+            "items": {
+              "$ref": "#/components/schemas/P"
+            },
+            "title": "Receivers",
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "shapes": {
+            "items": {
+              "$ref": "#/components/schemas/Shape"
+            },
+            "title": "Shapes",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/P"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset",
+          "result",
+          "scenario_id",
+          "shapes",
+          "receivers",
+          "sources",
+          "listener"
+        ],
+        "title": "World",
         "type": "object"
       },
       "XY": {
@@ -6376,6 +6719,191 @@
           }
         },
         "summary": "Fixture"
+      }
+    },
+    "/api/v1/world": {
+      "get": {
+        "operationId": "world_view_api_v1_world_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scenario_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/World"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "World View"
+      }
+    },
+    "/api/v1/world/import": {
+      "post": {
+        "operationId": "import_world_api_v1_world_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Asset-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/World"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Import World"
       }
     }
   }

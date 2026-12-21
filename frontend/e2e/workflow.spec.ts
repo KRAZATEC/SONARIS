@@ -53,6 +53,9 @@ test("offline studio with persisted jobs", async ({ page }) => {
   await expect(page.getByText("Level · dB(A)")).toBeVisible();
   await click("delta");
   await page.screenshot({ path: "test-results/comparison.png" });
+  await nav("Acoustic World");
+  await expect(page.getByLabel("Scene", { exact: true })).toHaveValue("run");
+  await expect(page.getByText("3D unavailable")).toBeVisible();
   await nav("Research");
   await page.getByLabel("Independent layouts").fill("12");
   await click("Run benchmark");
@@ -71,13 +74,11 @@ test("offline studio with persisted jobs", async ({ page }) => {
   await nav("Spectral Lab");
   if (process.env.SONARIS_TEST_MODEL) {
     await expect(page.getByText("YAMNet ready")).toBeVisible();
-    await page
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "bad.wav",
-        mimeType: "audio/wav",
-        buffer: Buffer.from("bad"),
-      });
+    await page.locator("input[type=file]").setInputFiles({
+      name: "bad.wav",
+      mimeType: "audio/wav",
+      buffer: Buffer.from("bad"),
+    });
     await click("Analyze upload");
     await expect(page.getByRole("status")).toContainText("INVALID_AUDIO");
     await click("Analyze fixture");

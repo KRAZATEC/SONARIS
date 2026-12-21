@@ -1,0 +1,145 @@
+.worldTools,
+.transport,
+.walk,
+.key,
+.viewTools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.worldTools {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.worldTools select {
+  width: auto;
+  margin-right: auto;
+}
+.import {
+  position: relative;
+  overflow: hidden;
+}
+.import:focus-within {
+  outline: 2px solid var(--cyan);
+}
+.import input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.world {
+  min-height: 485px;
+}
+.city {
+  position: relative;
+  flex: 1;
+  min-height: 250px;
+  background: #101c2c;
+}
+.city:focus-visible {
+  outline-offset: -3px;
+}
+.renderHost,
+.renderHost canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.key,
+.viewTools {
+  position: absolute;
+  top: 14px;
+}
+.key {
+  left: 14px;
+  padding: 7px 12px;
+  color: var(--cyan);
+  font-size: 12px;
+  border: 1px solid #536175;
+  background: #101820ef;
+  border-radius: 7px;
+  pointer-events: none;
+}
+.key span + span {
+  color: #ffbd66;
+}
+.viewTools {
+  right: 14px;
+}
+.walk button {
+  flex: 1;
+}
+.world .heat {
+  height: 6px;
+  background: linear-gradient(90deg, #5644c9, #34ead4 57%, #ffbd53);
+  margin: 6px 0;
+}
+.world .legend {
+  pointer-events: none;
+}
+.transport {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+.transport label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.transport input {
+  width: 135px;
+  padding: 0;
+}
+.emitter {
+  background: #17222d;
+  padding: 14px;
+  border: 1px solid #354356;
+  border-radius: 8px;
+}
+.emitter h3 {
+  color: #ffc572;
+  margin: 0 0 10px;
+}
+.emitter dl {
+  margin-bottom: 10px;
+}
+.fallback {
+  position: absolute;
+  inset: 10% 8%;
+  overflow: auto;
+}
+.fallback button {
+  margin-top: 7px;
+}
+@media (max-width: 790px) {
+  .world .city {
+    min-height: 360px;
+  }
+  .transport label {
+    display: grid;
+    gap: 0;
+    font-size: 11px;
+  }
+  .transport input {
+    width: 94px;
+  }
+  .transport {
+    padding: 8px;
+  }
+  .transport button {
+    padding: 6px;
+  }
+  .worldTools select {
+    width: 100%;
+  }
+  .world .toolbar {
+    padding: 8px;
+  }
+  .world .check {
+    font-size: 12px;
+  }
+}

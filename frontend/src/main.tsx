@@ -1,11 +1,19 @@
 import { RecordingMenu } from "./RecordingMenu";
 import { createRoot } from "react-dom/client";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+} from "react";
 import {
   Map as MapIcon,
   AudioLines,
   Layers3,
   Waypoints,
+  Box,
   Split,
   ChartNoAxesCombined,
   Settings2,
@@ -54,12 +62,14 @@ import {
 import geoText from "../../sonaris/application/meridian.geojson?raw";
 import "./studio.css";
 const example = JSON.parse(geoText) as District;
+const World = lazy(() => import("./World"));
 const icons = [
   MapIcon,
   AudioLines,
   Layers3,
   Waypoints,
   Split,
+  Box,
   ChartNoAxesCombined,
   Settings2,
 ];
@@ -747,7 +757,7 @@ function App() {
               <div key={r}>
                 {i === 0 && <small>Workspace</small>}
                 {i === 2 && <small>Modeling</small>}
-                {i === 5 && <small>System</small>}
+                {i === 6 && <small>System</small>}
                 <a
                   href={url(r)}
                   aria-current={r === route ? "page" : undefined}
@@ -887,7 +897,11 @@ function App() {
               </button>
             )}
           </div>
-          {route === "Settings" ? (
+          {route === "Acoustic World" ? (
+            <Suspense fallback={<p>Loading Acoustic World...</p>}>
+              <World ctx={ctx} />
+            </Suspense>
+          ) : route === "Settings" ? (
             <Settings ctx={ctx} />
           ) : route === "Spectral Lab" ? (
             <Spectral ctx={ctx} />

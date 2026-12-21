@@ -15,6 +15,7 @@ from sonaris.application import (
     Ticket,
     queue,
     studio,
+    world,
 )
 from sonaris.config import Settings
 from sonaris.contracts import Job
@@ -48,6 +49,30 @@ class Observations(Record):
 
 
 def platform_routes(app: FastAPI, settings: Settings) -> None:
+    @app.get("/api/v1/world")
+    def world_view(scenario_id: UUID | None = None) -> world.World:
+        from sonaris.storage.scenarios import MissingScenario
+
+        try:
+            return (
+                world.from_run(settings, scenario_id)
+                if scenario_id
+                else world.fixture()
+            )
+        except MissingScenario as exc:
+            raise InferenceError("SCENARIO_NOT_FOUND", 404) from exc
+        except LookupError as exc:
+            raise InferenceError("RUN_REQUIRED", 409) from exc
+        except ImportError as exc:
+            raise InferenceError("GEOSPATIAL_UNAVAILABLE", 503) from exc
+
+    @app.post("/api/v1/world/import")
+    def import_world(asset: world.Asset) -> world.World:
+        try:
+            return world.import_scene(asset)
+        except ImportError as exc:
+            raise InferenceError("GEOSPATIAL_UNAVAILABLE", 503) from exc
+
     @app.get("/api/v1/studio/demo")
     def preview() -> studio.Demo:
         try:

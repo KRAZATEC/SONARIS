@@ -514,10 +514,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/world": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** World View */
+        get: operations["world_view_api_v1_world_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/world/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import World */
+        post: operations["import_world_api_v1_world_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Asset */
+        "Asset-Input": {
+            attribution: components["schemas"]["Text"];
+            /**
+             * Axes
+             * @constant
+             */
+            axes: "ENU to glTF +X east +Y up -Z north";
+            /** Bounds Enu */
+            bounds_enu: [
+                components["schemas"]["P"],
+                components["schemas"]["P"]
+            ];
+            /** Enu To Render */
+            enu_to_render: [
+                number,
+                number,
+                number
+            ][];
+            /** Geojson */
+            geojson: string;
+            /** Geometry Sha256 */
+            geometry_sha256: string;
+            /** Glb Base64 */
+            glb_base64: string;
+            license: components["schemas"]["Text"];
+            /**
+             * Media Type
+             * @constant
+             */
+            media_type: "model/gltf-binary";
+            /** Mesh Sha256 */
+            mesh_sha256: string;
+            origin_wgs84: components["schemas"]["P"];
+            scenario: components["schemas"]["Scenario-Input"];
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: "sonaris-city-1";
+            /**
+             * Units
+             * @constant
+             */
+            units: "m";
+        };
+        /** Asset */
+        "Asset-Output": {
+            attribution: components["schemas"]["Text"];
+            /**
+             * Axes
+             * @constant
+             */
+            axes: "ENU to glTF +X east +Y up -Z north";
+            /** Bounds Enu */
+            bounds_enu: [
+                components["schemas"]["P"],
+                components["schemas"]["P"]
+            ];
+            /** Enu To Render */
+            enu_to_render: [
+                number,
+                number,
+                number
+            ][];
+            /** Geojson */
+            geojson: string;
+            /** Geometry Sha256 */
+            geometry_sha256: string;
+            /** Glb Base64 */
+            glb_base64: string;
+            license: components["schemas"]["Text"];
+            /**
+             * Media Type
+             * @constant
+             */
+            media_type: "model/gltf-binary";
+            /** Mesh Sha256 */
+            mesh_sha256: string;
+            origin_wgs84: components["schemas"]["P"];
+            scenario: components["schemas"]["Scenario-Output"];
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: "sonaris-city-1";
+            /**
+             * Units
+             * @constant
+             */
+            units: "m";
+        };
         /** Assignment */
         Assignment: {
             /** Cell Id */
@@ -1270,6 +1396,11 @@ export interface components {
         };
         /** @enum {string} */
         Origin: "OBSERVED_CLASSIFICATION" | "SIMULATED" | "OBSERVED_LABEL";
+        P: [
+            number,
+            number,
+            number
+        ];
         /** Page */
         Page: {
             /** Cells */
@@ -1670,6 +1801,18 @@ export interface components {
              */
             side: number;
         };
+        /** Shape */
+        Shape: {
+            /** Height M */
+            height_m: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "building" | "road" | "vegetation" | "water" | "boundary";
+            /** Rings */
+            rings: components["schemas"]["P"][][];
+        };
         /** Source */
         "Source-Input": {
             active_hours_utc: components["schemas"]["Hours"];
@@ -1794,6 +1937,35 @@ export interface components {
              * Format: uuid
              */
             recording_id: string;
+        };
+        /** World */
+        World: {
+            asset: components["schemas"]["Asset-Output"];
+            /**
+             * Assumptions
+             * @default [
+             *       "Illustrative simulated auralization. No recorded or recovered sound.",
+             *       "Flat terrain. Missing building heights use 12 m. A building crossing adds one illustrative 900 Hz low-pass filter.",
+             *       "Field levels use the point model. Listening gain is relative, limited and uncalibrated."
+             *     ]
+             */
+            assumptions: string[];
+            /**
+             * Audio Credit
+             * @default SONARIS procedural filtered noise v1 / CC0-1.0
+             * @constant
+             */
+            audio_credit: "SONARIS procedural filtered noise v1 / CC0-1.0";
+            listener: components["schemas"]["P"];
+            /** Receivers */
+            receivers: components["schemas"]["P"][];
+            result: components["schemas"]["Comparison"];
+            /** Scenario Id */
+            scenario_id: string | null;
+            /** Shapes */
+            shapes: components["schemas"]["Shape"][];
+            /** Sources */
+            sources: components["schemas"]["P"][];
         };
         XY: [
             components["schemas"]["Coordinate"],
@@ -4193,6 +4365,160 @@ export interface operations {
                 };
                 content: {
                     "audio/wav": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    world_view_api_v1_world_get: {
+        parameters: {
+            query?: {
+                scenario_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["World"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    import_world_api_v1_world_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Asset-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["World"];
                 };
             };
             /** @description Forbidden */
