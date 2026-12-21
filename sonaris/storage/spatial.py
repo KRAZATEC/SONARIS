@@ -32,7 +32,9 @@ def environment(settings: Settings, eid: UUID) -> Environment:
         return Environment.model_validate_json(item)
 
 
-def import_environment(settings: Settings, raw: bytes, options: Options) -> Environment:
+def import_environment(
+    settings: Settings, raw: bytes, options: Options, *, key: str | None = None
+) -> Environment:
     try:
         from shapely.errors import GEOSException
 
@@ -52,6 +54,15 @@ def import_environment(settings: Settings, raw: bytes, options: Options) -> Envi
     try:
         with transaction(settings) as db:
             run = db.exec_driver_sql
+            from sonaris.application.queue import retry
+
+            retry(
+                db,
+                key,
+                "environment:"
+                + sha256(raw + options.model_dump_json().encode()).hexdigest(),
+                eid,
+            )
             prior = run(
                 "SELECT metadata FROM environments WHERE id=?", (eid,)
             ).scalar_one_or_none()

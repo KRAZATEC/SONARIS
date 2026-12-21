@@ -1,6 +1,9 @@
+from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
 from uuid import UUID, uuid4
+
+from sqlalchemy import Connection
 
 from sonaris.config import Settings
 from sonaris.contracts import Job, JobStatus
@@ -24,7 +27,7 @@ class MissingScenario(Exception):
     pass
 
 
-def save(settings: Settings, spec: Scenario) -> Saved:
+def save(settings: Settings, spec: Scenario, retry_key: str | None = None) -> Saved:
     key = spec.fingerprint
     with transaction(settings) as db:
         db.exec_driver_sql(
@@ -34,6 +37,9 @@ def save(settings: Settings, spec: Scenario) -> Saved:
         sid = db.exec_driver_sql(
             "SELECT id FROM scenarios WHERE fingerprint=?", (key,)
         ).scalar_one()
+        from sonaris.application.queue import retry
+
+        retry(db, retry_key, "scenario:" + key, sid)
     return Saved(scenario_id=UUID(sid), input_fingerprint=key)
 
 
@@ -50,7 +56,11 @@ def load(settings: Settings, sid: UUID) -> Scenario:
     return spec
 
 
-def run(settings: Settings, sid: UUID) -> Completed:
+def run(
+    settings: Settings,
+    sid: UUID,
+    finish: Callable[[Connection, str], None] | None = None,
+) -> Completed:
     spec = load(settings, sid)
     started = datetime.now(UTC)
     payload = compare(spec).model_dump_json()
@@ -78,6 +88,8 @@ def run(settings: Settings, sid: UUID) -> Completed:
         raw = db.exec_driver_sql(
             "SELECT job FROM simulation_results WHERE scenario_id=?", (str(sid),)
         ).scalar_one()
+        if finish:
+            finish(db, str(sid))
     saved = Job.model_validate_json(raw)
     return Completed(job_id=saved.id, scenario_id=sid, job=saved)
 

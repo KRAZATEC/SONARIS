@@ -42,21 +42,21 @@ All paths below are relative to /api/v1.
 2. POST /recordings/{recording_id}/analyze with an optional JSON body.
    Example for generated input
    `{"synthetic_input":true,"retain_raw":false,"grouping":{"onset":0.5,"offset":0.3,"minimum_ms":100}}`.
-   The optional model_id selects the installed UUID. Analysis runs synchronously
-   on a worker thread. A valid analysis request consumes the upload, including on
-   model failure (503). Upload again to retry. Rejected request bodies leave
-   the pending upload available until expiry or deletion.
+   The optional model_id selects the installed UUID. On 202 poll
+   GET /jobs/{job_id} before retrieving observations. A 503 indicates
+   worker, capacity or model unavailability. Rejected requests leave
+   the pending upload available until its expiry.
 3. GET /recordings/{recording_id}/observations returns the stored model,
    frames, features and events. The full bounded result includes all 521
    original scores for each YAMNet frame. Missing IDs return 404.
-4. DELETE /recordings/{recording_id} discards a pending upload or removes
+4. DELETE /recordings/{recording_id}?confirm=true discards a pending upload or removes
    the recording, derived rows, dependent reconstructions and explicitly
    retained file (204). Shared
    model metadata remains. This is logical deletion, without secure erasure
    of SQLite pages or backups.
 
-No durable jobs or distributed concurrency. Pending bytes stay in memory
-and disappear on process exit. The multipart envelope has 16 KiB overhead
+Pending uploads stay in memory until submitted. Queued audio uses a private
+temporary file during processing. See [retention and jobs](PLATFORM.md). The multipart envelope has 16 KiB overhead
 allowance. The file limit is 50,000,000 bytes and duration limit 120 s.
 Set SONARIS_MAX_BYTES and SONARIS_MAX_SECONDS to lower positive integers.
 Excess returns 413. Malformed audio returns 422. Only local trusted users

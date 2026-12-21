@@ -1,35 +1,27 @@
 import asyncio
 from collections.abc import AsyncGenerator
+from hashlib import sha256
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, Request, Response
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from fastapi import FastAPI, HTTPException, Request, Response
+from pydantic import BaseModel
 from python_multipart.exceptions import MultipartParseError
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
+from backend.app.platform import Key
 from sonaris.acoustic.audio import AudioError, Metadata, decode
-from sonaris.acoustic.models import Grouping, Yamnet
+from sonaris.acoustic.models import MODEL_ID
+from sonaris.application import Analysis, Options, Ticket, queue
 from sonaris.config import Settings
-from sonaris.geospatial import Location
-from sonaris.storage.audio import Result, analyze, delete, observations
+from sonaris.storage.audio import Result, delete, observations
 
 
 class Upload(BaseModel):
     recording_id: UUID
     metadata: Metadata
     expires_in_seconds: int = 120
-
-
-class Options(BaseModel):
-    observed_at: AwareDatetime | None = None
-    location: Location | None = None
-    model_config = ConfigDict(extra="forbid")
-    retain_raw: bool = False
-    synthetic_input: bool = False
-    grouping: Grouping = Grouping()
-    model_id: UUID | None = None
 
 
 FORM = {
@@ -53,8 +45,8 @@ def routes(app: FastAPI, settings: Settings) -> None:
     busy = asyncio.Lock()
 
     @app.post("/api/v1/recordings", status_code=201, openapi_extra=FORM)
-    async def upload(request: Request) -> Upload:
-        if busy.locked() or pending:
+    async def upload(request: Request, key: Key = None) -> Upload:
+        if busy.locked() or (pending and not key):
             raise AudioError("UPLOAD_BUSY", 409)
         async with busy:
             if (
@@ -84,6 +76,12 @@ def routes(app: FastAPI, settings: Settings) -> None:
                     file = form.get("file")
                     if not isinstance(file, UploadFile):
                         raise AudioError("INVALID_MULTIPART")
+                    if (
+                        not file.filename
+                        or any(c in file.filename for c in ("/", chr(92), ":", chr(0)))
+                        or len(file.filename) > 200
+                    ):
+                        raise AudioError("INVALID_FILENAME")
                     raw = await file.read(settings.max_bytes + 1)
                 finally:
                     await form.close()
@@ -93,41 +91,69 @@ def routes(app: FastAPI, settings: Settings) -> None:
                 decode, raw, settings.max_bytes, settings.max_seconds
             )
             rid = uuid4()
+            if key:
+                from sonaris.storage import transaction
+
+                with transaction(settings) as db:
+                    rid = UUID(
+                        queue.retry(db, key, "upload:" + audio.meta.sha256, str(rid))
+                    )
+            if pending and rid not in pending:
+                raise AudioError("UPLOAD_BUSY", 409)
+            if queue.lookup_analysis(settings, rid):
+                return Upload(
+                    recording_id=rid, metadata=audio.meta, expires_in_seconds=0
+                )
             pending[rid] = raw
             asyncio.get_running_loop().call_later(120, pending.pop, rid, None)
             return Upload(recording_id=rid, metadata=audio.meta)
 
-    def process(rid: UUID, raw: bytes, options: Options) -> Result:
-        return analyze(
-            settings,
-            raw,
-            Yamnet(settings, options.model_id),
-            options.grouping,
-            retain=options.retain_raw,
-            synthetic_input=options.synthetic_input,
-            location=options.location,
-            observed_at=options.observed_at,
-            recording_id=rid,
-        )
-
-    @app.post("/api/v1/recordings/{recording_id}/analyze")
-    async def classify(recording_id: UUID, options: Options | None = None) -> Result:
-        if busy.locked():
-            raise AudioError("UPLOAD_BUSY", 409)
+    @app.post("/api/v1/recordings/{recording_id}/analyze", status_code=202)
+    async def classify(
+        recording_id: UUID, options: Options | None = None, key: Key = None
+    ) -> Ticket:
         async with busy:
-            raw = pending.pop(recording_id, None)
-            if raw is None:
-                raise AudioError("RECORDING_NOT_FOUND", 404)
-            return await run_in_threadpool(
-                process, recording_id, raw, options or Options()
+            raw = pending.get(recording_id)
+            digest = (
+                sha256(raw).hexdigest()
+                if raw
+                else await run_in_threadpool(
+                    queue.lookup_analysis, settings, recording_id
+                )
             )
+            if not digest:
+                raise AudioError("RECORDING_NOT_FOUND", 404)
+            opts = options or Options()
+            if opts.model_id not in (None, MODEL_ID):
+                raise AudioError("MODEL_UNAVAILABLE", 503)
+            ticket = await run_in_threadpool(
+                queue.submit,
+                settings,
+                "analysis",
+                Analysis(recording_id=recording_id, options=opts, sha256=digest),
+                key,
+                raw,
+            )
+            pending.pop(recording_id, None)
+            return ticket
 
     @app.get("/api/v1/recordings/{recording_id}/observations")
     def get(recording_id: UUID) -> Result:
         return observations(settings, recording_id)
 
     @app.delete("/api/v1/recordings/{recording_id}", status_code=204)
-    async def remove(recording_id: UUID) -> Response:
-        if pending.pop(recording_id, None) is None:
-            await run_in_threadpool(delete, settings, recording_id)
+    async def remove(
+        recording_id: UUID, confirm: bool = False, key: Key = None
+    ) -> Response:
+        if not confirm:
+            raise HTTPException(409)
+        async with busy:
+            if recording_id in pending:
+                from sonaris.storage import transaction
+
+                with transaction(settings) as db:
+                    queue.retry(db, key, "delete:" + str(recording_id), str(uuid4()))
+                pending.pop(recording_id, None)
+            else:
+                await run_in_threadpool(delete, settings, recording_id, key)
         return Response(status_code=204)

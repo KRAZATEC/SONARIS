@@ -37,7 +37,9 @@ def read_local(path: Path, cap: int) -> bytes:
     return raw
 
 
-def recommend(settings: Settings, rid: UUID, plan: Plan, pool: Pool) -> Ranking:
+def recommend(
+    settings: Settings, rid: UUID, plan: Plan, pool: Pool, *, key: str | None = None
+) -> Ranking:
     manifest = get_manifest(settings, rid)
     field = unpack(read_field(settings, manifest), 0, manifest.cell_count)
     grid = load(settings, manifest.request.environment_id)
@@ -53,6 +55,19 @@ def recommend(settings: Settings, rid: UUID, plan: Plan, pool: Pool) -> Ranking:
         reason=None if choices else "NO_ELIGIBLE_CANDIDATES",
     )
     with transaction(settings) as db:
+        from sonaris.application.queue import retry
+
+        digest = sha256(
+            (str(rid) + plan.model_dump_json() + fingerprint).encode()
+        ).hexdigest()
+        prior = retry(db, key, digest, str(ranking.id))
+        if prior != str(ranking.id):
+            stored = db.exec_driver_sql(
+                "SELECT ranking FROM sampling_runs WHERE id=?", (prior,)
+            ).scalar()
+            if not stored:
+                raise InferenceError("RESULT_REMOVED", 409)
+            return Ranking.model_validate_json(stored)
         db.exec_driver_sql(
             "INSERT INTO sampling_runs(id,reconstruction_id,candidate_hash,budget,policy,seed,ranking) VALUES (?,?,?,?,?,?,?)",
             (

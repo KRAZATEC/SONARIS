@@ -82,13 +82,12 @@ requests under /api/v1. The OpenAPI document describes the typed payloads.
 
 1. POST /scenarios with the fixture returns 201, scenario_id and
    input_fingerprint. Repeating the spec reuses its ID.
-2. POST /scenarios/{scenario_id}/run waits for a bounded local calculation
-   and returns 200 with job_id, scenario_id and the completed job.
-   Concurrent runs in the same app receive 409. The job and comparison
-   publish together. Replays retain the original job and result.
+2. POST /scenarios/{scenario_id}/run returns 202 and job_id. Poll
+   GET /jobs/{job_id} with backoff. On success result_id identifies the
+   scenario. Repeating the operation reuses its ticket.
 3. GET /scenarios/{scenario_id}/compare returns the checked comparison.
    Unknown IDs give 404 and an unrun scenario gives 409. Oversized input
    gives 413 and invalid specifications give 422.
 
 SQLite migration 0006 stores immutable snapshots and checksummed results.
-The scenario endpoint runs synchronously. No background queue is required.
+Migration 0007 adds the [local worker](PLATFORM.md). CLI simulate remains synchronous.

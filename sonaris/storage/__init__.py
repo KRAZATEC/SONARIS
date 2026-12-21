@@ -1,6 +1,8 @@
 import os
 import shutil
+import sqlite3
 import tempfile
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,7 +14,7 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from pydantic import BaseModel
 from sqlalchemy import URL, Connection, Engine, create_engine
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.pool import NullPool
 
 from sonaris.config import Settings, checked
@@ -20,15 +22,32 @@ from sonaris.config import Settings, checked
 
 @contextmanager
 def transaction(settings: Settings) -> Iterator[Connection]:
-    with engine_for(settings).begin() as db:
-        db.exec_driver_sql("PRAGMA foreign_keys=ON")
-        db.exec_driver_sql("BEGIN IMMEDIATE")
-        yield db
+    # A killed Windows writer can leave the WAL mapping briefly locked.
+    opened = False
+    for attempt in range(3):
+        try:
+            with engine_for(settings).begin() as db:
+                db.exec_driver_sql("PRAGMA foreign_keys=ON")
+                db.exec_driver_sql("BEGIN IMMEDIATE")
+                opened = True
+                yield db
+                return
+        except OperationalError as exc:
+            if (
+                opened
+                or attempt == 2
+                or getattr(exc.orig, "sqlite_errorcode", None)
+                != sqlite3.SQLITE_IOERR_TRUNCATE
+            ):
+                raise
+            time.sleep(0.2)
 
 
 def publish(path: Path, content: bytes) -> None:
     checked(path).parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+    with tempfile.NamedTemporaryFile(
+        dir=path.parent, prefix=f".stage-{path.name}-", delete=False
+    ) as f:
         temp = Path(f.name)
         try:
             f.write(content)
@@ -64,7 +83,9 @@ def engine_for(settings: Settings, *, create: bool = False) -> Engine:
         database=settings.database.as_uri(),
         query={"uri": "true", "mode": mode},
     )
-    return create_engine(url, poolclass=NullPool, connect_args={"timeout": 5})
+    return create_engine(
+        url, poolclass=NullPool, hide_parameters=True, connect_args={"timeout": 5}
+    )
 
 
 def initialize(settings: Settings) -> None:

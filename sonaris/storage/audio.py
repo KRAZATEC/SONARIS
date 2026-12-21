@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from itertools import pairwise
 from typing import Literal
@@ -6,6 +7,7 @@ from uuid import UUID, uuid4
 
 import numpy as np
 from pydantic import BaseModel
+from sqlalchemy import Connection
 
 from sonaris.acoustic.audio import (
     RATE,
@@ -23,6 +25,7 @@ from sonaris.acoustic.models import (
     ModelInfo,
     events,
 )
+from sonaris.application import Spectrum
 from sonaris.config import Settings
 from sonaris.geospatial import Assignment, Location
 from sonaris.storage import engine_for, publish, transaction
@@ -50,6 +53,8 @@ def analyze(
     model: AcousticModel,
     grouping: Grouping,
     *,
+    finish: Callable[[Connection, str], None] | None = None,
+    artifact_id: UUID | None = None,
     retain: bool = False,
     synthetic_input: bool = False,
     recording_id: UUID | None = None,
@@ -75,7 +80,7 @@ def analyze(
     ):
         raise AudioError("MODEL_OUTPUT", 503)
     rid = str(recording_id or uuid4())
-    aid = uuid4() if retain else None
+    aid = (artifact_id or uuid4()) if retain else None
     result = Result(
         observed_at_utc=observed_at,
         location=assignment,
@@ -89,6 +94,13 @@ def analyze(
         events=events(frames, grouping),
         artifact_id=aid,
     )
+    hop = max(160, ((len(audio.waveform) + 511) // 512 + 159) // 160 * 160)
+    windows = np.lib.stride_tricks.sliding_window_view(
+        np.pad(audio.waveform, (0, 399)), 400
+    )[::hop]
+    window = np.hanning(400)
+    magnitudes = np.abs(np.fft.rfft(windows * window, n=512)) / window.sum()
+    spectrum = Spectrum(hop_ms=hop // 16, frames=magnitudes.round(7).tolist())
     path = settings.artifact(str(aid)) if aid else None
     if path:
         publish(path, raw)
@@ -171,6 +183,9 @@ def analyze(
                         for key, value in f.scores.items()
                     ],
                 )
+            run("INSERT INTO spectra VALUES(?,?)", (rid, spectrum.model_dump_json()))
+            if finish:
+                finish(db, rid)
     except BaseException:
         if path:
             path.unlink(missing_ok=True)
@@ -236,9 +251,25 @@ def observations(settings: Settings, recording_id: UUID) -> Result:
         )
 
 
-def delete(settings: Settings, recording_id: UUID) -> None:
+def delete(settings: Settings, recording_id: UUID, key: str | None = None) -> None:
+    from sonaris.application.queue import retry, spool
+
     derived = []
     with transaction(settings) as db:
+        operation = str(uuid4())
+        if retry(db, key, "delete:" + str(recording_id), operation) != operation:
+            return
+        pending = db.exec_driver_sql(
+            "SELECT id FROM jobs WHERE kind='analysis' AND json_extract(payload,'$.recording_id')=?",
+            (str(recording_id),),
+        ).scalar()
+        if pending:
+            db.exec_driver_sql(
+                "UPDATE jobs SET status='cancelled',expires=NULL,payload='{}',updated=? WHERE id=?",
+                (datetime.now(UTC).timestamp(), pending),
+            )
+            spool(settings, UUID(pending)).unlink(missing_ok=True)
+            return
         row = db.exec_driver_sql(
             "SELECT artifact_id FROM recordings WHERE id=?", (str(recording_id),)
         ).first()
@@ -253,9 +284,11 @@ def delete(settings: Settings, recording_id: UUID) -> None:
             derived.append(settings.artifact(aid))
             db.exec_driver_sql("DELETE FROM reconstructions WHERE id=?", (run_id,))
             db.exec_driver_sql("DELETE FROM artifacts WHERE id=?", (aid,))
+            db.exec_driver_sql("DELETE FROM jobs WHERE result=?", (run_id,))
+        db.exec_driver_sql("DELETE FROM jobs WHERE result=?", (str(recording_id),))
         db.exec_driver_sql("DELETE FROM recordings WHERE id=?", (str(recording_id),))
         if row[0]:
             db.exec_driver_sql("DELETE FROM artifacts WHERE id=?", (row[0],))
-            settings.artifact(row[0]).unlink(missing_ok=True)
+            derived.append(settings.artifact(row[0]))
     for path in derived:
         path.unlink(missing_ok=True)

@@ -184,7 +184,13 @@ async def test_api_cli(
         transport=ASGITransport(app=create_app()), base_url="http://localhost"
     ) as client:
         schema = (await client.get("/api/v1/openapi.json")).json()
-        assert "Scenario" in schema["components"]["schemas"]
+        ref = schema["paths"][url]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["schema"]["$ref"]
+        assert (
+            "baseline"
+            in schema["components"]["schemas"][ref.split("/")[-1]]["properties"]
+        )
         assert (await client.post(url, json={})).status_code == 422
         assert (await client.post(url, content=b"x" * 2_000_001)).status_code == 413
         assert (await client.post(f"{url}/{uuid4()}/run")).status_code == 404
@@ -193,8 +199,16 @@ async def test_api_cli(
         assert (await client.post(url, json=data())).json() == saved.json()
         path = url + "/" + saved.json()["scenario_id"]
         assert (await client.get(path + "/compare")).status_code == 409
+        from sonaris.application import queue, worker
+
+        assert (await client.post(path + "/run")).status_code == 503
+        owner = uuid4()
+        assert queue.register(Settings.load(), owner, False)
         job = (await client.post(path + "/run")).json()
-        assert job["job"]["status"] == "succeeded"
+        assert worker.step(Settings.load(), owner)
+        assert (await client.get("/api/v1/jobs/" + job["job_id"])).json()[
+            "status"
+        ] == "succeeded"
         assert (await client.post(path + "/run")).json() == job
     async with AsyncClient(
         transport=ASGITransport(app=create_app()), base_url="http://localhost"

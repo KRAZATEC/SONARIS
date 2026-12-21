@@ -24,7 +24,6 @@ from sonaris.geospatial.grid import compile_grid
 from sonaris.inference import (
     Config,
     InferenceError,
-    Manifest,
     Method,
     Page,
     Parameters,
@@ -313,9 +312,16 @@ async def test_http(
     async with AsyncClient(
         transport=ASGITransport(app=create_app()), base_url=url
     ) as client:
+        from sonaris.application import queue, worker
+
+        owner = uuid4()
+        assert queue.register(settings, owner, False)
         response = await client.post("reconstructions", json=payload)
-        assert response.status_code == 201
-        manifest = Manifest.model_validate(response.json())
+        assert response.status_code == 202
+        assert worker.step(settings, owner)
+        job = queue.get(settings, UUID(response.json()["job_id"]))
+        assert job.result_id
+        manifest = store.get_manifest(settings, job.result_id)
         for bad in [
             {"start": payload["config"]["end"]},
             {"end": "2026-02-01T00:00:00"},

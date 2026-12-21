@@ -122,9 +122,8 @@ The reader verifies the digest before decoding, with pickle disabled.
 
 Use the [local API launch command](../README.md). Under /api/v1, POST
 /reconstructions with environment_id, config (the same object as the
-CLI file) and seed. One synchronous fit per service process returns 201
-and the manifest. A concurrent request returns 409. GET the following
-paths using the returned run_id. Pages accept offset and limit (1–500).
+CLI file) and seed. Submission returns 202 and job_id. Poll GET /jobs/{job_id}.
+On success use result_id as run_id for the following paths. Pages accept offset and limit (1–500).
 
 - /reconstructions/{run_id} returns the manifest and cell page.
 - /reconstructions/{run_id}/uncertainty returns the uncertainty layer.

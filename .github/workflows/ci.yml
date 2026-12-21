@@ -24,4 +24,12 @@ jobs:
       - run: uv run --locked python scripts/spatial_smoke.py
       - run: uv run --locked python scripts/reconstruction_smoke.py
       - run: uv run --locked sonaris benchmark --config fixtures/benchmark-fast.json --seed 41 --output data/ci-bench
+      - run: uv run --locked sonaris demo --seed 41
+      - run: uv run --locked python scripts/physics_smoke.py
+      - run: uv run --locked python scripts/contract.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm --prefix contracts ci --ignore-scripts
+      - run: npm --prefix contracts run check
       - run: uv build --no-build-isolation

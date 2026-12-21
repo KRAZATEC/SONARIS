@@ -1,5 +1,27 @@
 # SONARIS
 
+## Phase 6 local service and SDK
+
+Use a private local workspace and Python 3.12. Run the following in the
+project root. The demo computes a SIMULATED scenario from packaged inputs.
+
+```sh
+uv sync --locked
+uv run --locked sonaris init
+uv run --locked sonaris demo --seed 41
+uv run --locked python -c "from sonaris.sdk import Local; print(Local().demo(41).provenance)"
+uv run --locked sonaris worker
+```
+
+Leave the worker running for queued API requests. Use a second terminal
+in the same directory for the [loopback API](#bootstrap-and-demo).
+For installed YAMNet weights, sync with the ml extra and run both commands
+with the same extra. See the [platform guide](docs/PLATFORM.md) for
+status, job IDs, security, backups, restore and API changes. The versioned
+[OpenAPI schema](contracts/openapi.json) and [TypeScript definitions](contracts/api.d.ts)
+are generated from the service.
+
+
 ## Phase 5 scenario comparison
 
 Run a synthetic two-source example with a hypothetical barrier and one
@@ -115,6 +137,9 @@ uv run --locked ruff check sonaris backend benchmark tests scripts fixtures
 uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures
 uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short
 uv run --locked mypy
+uv run --locked python scripts/contract.py --check
+npm --prefix contracts ci --ignore-scripts
+npm --prefix contracts run check
 uv build --no-build-isolation
 ```
 

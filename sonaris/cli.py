@@ -18,6 +18,16 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("doctor")
+    worker = commands.add_parser("worker")
+    worker.add_argument("--once", action="store_true")
+    commands.add_parser("status")
+    for action in ("job", "cancel"):
+        commands.add_parser(action).add_argument("--id", type=UUID, required=True)
+    for action in ("backup", "restore"):
+        commands.add_parser(action).add_argument(
+            "--directory", type=Path, required=True
+        )
+    commands.add_parser("demo").add_argument("--seed", type=int, required=True)
     simulation = commands.add_parser("simulate")
     simulation.add_argument("--scenario", type=Path, required=True)
     simulation.add_argument("--seed", type=int, required=True)
@@ -67,6 +77,41 @@ def main() -> int:
 
     try:
         settings = Settings.load()
+        if args.command == "worker":
+            from sonaris.application.worker import serve
+
+            serve(settings, args.once)
+            return 0
+        if args.command in ("status", "job", "cancel"):
+            from sonaris.application import queue
+
+            if args.command == "status":
+                print(queue.status(settings).model_dump_json())
+            else:
+                print(
+                    (queue.get if args.command == "job" else queue.cancel)(
+                        settings, args.id
+                    ).model_dump_json()
+                )
+            return 0
+        if args.command in ("backup", "restore"):
+            from sonaris.storage.backup import backup, restore
+
+            print(
+                json.dumps(
+                    {
+                        "files": (backup if args.command == "backup" else restore)(
+                            settings, args.directory
+                        )
+                    }
+                )
+            )
+            return 0
+        if args.command == "demo":
+            from sonaris.sdk import Local
+
+            print(Local(settings).demo(args.seed).model_dump_json())
+            return 0
         if args.command == "simulate":
             from sonaris.simulation import MAX_BYTES, Scenario
             from sonaris.storage import scenarios
@@ -126,6 +171,7 @@ def main() -> int:
 
             if (
                 str(args.config).startswith(("\\\\", "//"))
+                or ".." in args.config.parts
                 or not checked(args.config.absolute()).is_file()
                 or args.config.stat().st_size > 16384
             ):
@@ -148,6 +194,7 @@ def main() -> int:
 
             if (
                 str(args.input).startswith(("\\\\", "//"))
+                or ".." in args.input.parts
                 or not checked(args.input.absolute()).is_file()
             ):
                 raise SpatialError("INVALID_LOCAL_FILE")
@@ -197,8 +244,9 @@ def main() -> int:
                 if args.environment
                 else None
             )
-            with args.input.open("rb") as source:
-                data = source.read(settings.max_bytes + 1)
+            from sonaris.storage.sampling import read_local
+
+            data = read_local(args.input, settings.max_bytes)
             decode(data, settings.max_bytes, settings.max_seconds)
             grouping = Grouping(
                 onset=args.onset, offset=args.offset, minimum_ms=args.minimum_ms
@@ -222,7 +270,15 @@ def main() -> int:
     except (AudioError, SpatialError, InferenceError) as exc:
         print(json.dumps({"code": exc.code}))
         return 1
-    except (ValueError, OSError, RuntimeError, SQLAlchemyError, CommandError):
+    except (
+        ValueError,
+        OSError,
+        RuntimeError,
+        SQLAlchemyError,
+        CommandError,
+        KeyError,
+        TypeError,
+    ):
         report = Diagnostics(status="unavailable")
     print(report.model_dump_json())
     return 0 if report.status == "ready" else 1

@@ -1,6 +1,7 @@
 """Select comparable recordings, fit outside the write lock and publish a checked snapshot."""
 
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
 from statistics import fmean
@@ -84,18 +85,30 @@ def aggregate(sources: list[Source]) -> list[Sample]:
     ]
 
 
-def reconstruct(settings: Settings, request: Request) -> Manifest:
+def source_digest(sources: list[Source]) -> str:
+    return sha256("\n".join(s.model_dump_json() for s in sources).encode()).hexdigest()
+
+
+def reconstruct(
+    settings: Settings,
+    request: Request,
+    finish: Callable[[Connection, str], None] | None = None,
+    artifact_id: UUID | None = None,
+    expected: str | None = None,
+) -> Manifest:
     from sonaris.inference.estimators import fit
 
     bundle = load(settings, request.environment_id)
     env = bundle.environment
     with engine_for(settings).connect() as db:
         model, sources, version = inputs(db, request)
+    if expected and expected != source_digest(sources):
+        raise InferenceError("INPUTS_CHANGED", 409)
     cfg = request.config
     training = aggregate(sources)
     fitted = fit(bundle, training, cfg.parameters, request.seed)
     data = pack(fitted.cells)
-    aid = uuid4()
+    aid = artifact_id or uuid4()
     path = settings.artifact(str(aid))
     digest = sha256(data).hexdigest()
     source_json = [s.model_dump_json() for s in sources]
@@ -161,6 +174,8 @@ def reconstruct(settings: Settings, request: Request) -> Manifest:
                         for s, line in zip(sources, source_json, strict=True)
                     ],
                 )
+            if finish:
+                finish(db, str(manifest.run_id))
     except BaseException:
         path.unlink(missing_ok=True)
         raise

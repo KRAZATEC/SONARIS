@@ -5,6 +5,7 @@ import json
 import os
 import platform
 import time
+from collections.abc import Callable
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
@@ -12,6 +13,7 @@ from uuid import uuid4
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from sqlalchemy import Connection
 from threadpoolctl import threadpool_limits
 
 from sonaris.config import Settings as Workspace
@@ -65,7 +67,13 @@ def export(
 
 
 def run(
-    workspace: Workspace, cfg: Settings, seed: int, output: Path
+    workspace: Workspace,
+    cfg: Settings,
+    seed: int,
+    output: Path,
+    *,
+    checkpoint: Callable[[], None] | None = None,
+    finish: Callable[[Connection, str], None] | None = None,
 ) -> dict[str, object]:
     if (
         not 0 <= seed < 2**32
@@ -108,6 +116,8 @@ def run(
                         }
                     )
                     for policy in Policy:
+                        if checkpoint:
+                            checkpoint()
                         curve, trace = trial(layout, cfg, data, category, hour, policy)
                         rows.extend(curve)
                         traces.append(trace)
@@ -183,6 +193,8 @@ def run(
             ),
         )
         save(root / "manifest.json", manifest)
+        if finish:
+            finish(db, run_id)
     return {
         "experiment_id": run_id,
         "dataset": VERSION,

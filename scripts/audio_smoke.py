@@ -7,12 +7,15 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Thread
+from uuid import uuid4
 
 import httpx
 import uvicorn
 
 from backend.app import create_app
 from sonaris.acoustic.models import HASH
+from sonaris.application import queue, worker
+from sonaris.config import Settings
 from sonaris.storage.audio import Result
 
 
@@ -47,9 +50,19 @@ def main(path: Path) -> None:
         print("upload", response.status_code)
         rid = response.raise_for_status().json()["recording_id"]
         route = f"recordings/{rid}"
+        settings = Settings.load()
+        owner = uuid4()
+        assert worker.available(settings) and queue.register(settings, owner, True)
         response = client.post(route + "/analyze", json={"synthetic_input": True})
         print("analysis", response.status_code)
-        result = Result.model_validate(response.raise_for_status().json())
+        jid = response.raise_for_status().json()["job_id"]
+        worker.serve(settings, once=True, owner=owner)
+        assert (
+            client.get("jobs/" + jid).raise_for_status().json()["status"] == "succeeded"
+        )
+        result = Result.model_validate(
+            client.get(route + "/observations").raise_for_status().json()
+        )
         print(
             rid,
             result.model.sha256,

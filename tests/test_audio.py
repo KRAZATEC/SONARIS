@@ -194,7 +194,7 @@ async def test_upload(
 ) -> None:
     base = "/api/v1/recordings"
     raw = encode(signal(440))
-    files = {"file": ("../../unsafe.wav", raw)}
+    files = {"file": ("tone.wav", raw)}
     async with AsyncClient(
         transport=ASGITransport(app=create_app()), base_url="http://localhost"
     ) as client:
@@ -206,6 +206,15 @@ async def test_upload(
                 base, files=files, headers={"origin": "https://example.org"}
             )
         ).status_code == 403
+        assert (
+            await client.post(base, files={"file": ("../../unsafe.wav", raw)})
+        ).status_code == 422
+        from uuid import uuid4
+
+        from sonaris.application import queue, worker
+
+        owner = uuid4()
+        assert queue.register(settings, owner, False)
         rid = (
             (await client.post(base, files=files))
             .raise_for_status()
@@ -217,9 +226,10 @@ async def test_upload(
             response.status_code == 503
             and response.json()["code"] == "MODEL_UNAVAILABLE"
         )
-        assert (await client.post(f"{base}/{rid}/analyze")).status_code == 404
+        assert (await client.delete(f"{base}/{rid}?confirm=true")).status_code == 204
         assert not (settings.root / "artifacts").exists()
-        monkeypatch.setattr("backend.app.audio.Yamnet", lambda *_: FixtureModel())
+        monkeypatch.setattr(worker, "Yamnet", lambda *_: FixtureModel())
+        assert queue.register(settings, owner, True)
         rid = (
             (await client.post(base, files=files))
             .raise_for_status()
@@ -227,9 +237,13 @@ async def test_upload(
         )
         route = f"{base}/{rid}"
         response = await client.post(route + "/analyze", json={"retain_raw": True})
-        assert response.json()["model"]["provenance_kind"] == "SIMULATED"
-        assert (await client.get(route + "/observations")).json() == response.json()
-        assert (await client.delete(route)).status_code == 204
+        assert response.status_code == 202
+        assert worker.step(settings, owner)
+        assert (await client.get(route + "/observations")).json()["model"][
+            "provenance_kind"
+        ] == "SIMULATED"
+        assert (await client.delete(route)).status_code == 409
+        assert (await client.delete(route + "?confirm=true")).status_code == 204
         assert (await client.get(route + "/observations")).status_code == 404
     monkeypatch.setenv("SONARIS_MAX_BYTES", "100")
     async with AsyncClient(

@@ -118,6 +118,13 @@ def verified(path: Path) -> bytes:
 def install(
     settings: Settings, source: Path, digest: str, version: str, taxonomy: Path
 ) -> UUID:
+    for path in (source, taxonomy):
+        if (
+            str(path).startswith(("//", chr(92)))
+            or ".." in path.parts
+            or not checked(path.absolute()).is_file()
+        ):
+            raise AudioError("INVALID_MODEL_PATH")
     if (
         digest.lower() != HASH
         or version != VERSION

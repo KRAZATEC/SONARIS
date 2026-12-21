@@ -1,13 +1,14 @@
-import asyncio
 from uuid import UUID
 
 from fastapi import FastAPI, Response
-from starlette.concurrency import run_in_threadpool
 
+from backend.app.platform import Key
 from backend.app.spatial import Limit, Offset
+from sonaris.application import Ticket
 from sonaris.config import Settings
 from sonaris.contracts import UncertaintyKind
-from sonaris.inference import InferenceError, Manifest, Page, Record, Request, Source
+from sonaris.inference import Page, Record, Request, Source
+from sonaris.sdk import Local
 from sonaris.storage import reconstruction as store
 
 
@@ -27,14 +28,9 @@ class Layer(Record):
 
 
 def reconstruction_routes(app: FastAPI, settings: Settings) -> None:
-    busy = asyncio.Lock()
-
-    @app.post("/api/v1/reconstructions", status_code=201)
-    async def create(request: Request) -> Manifest:
-        if busy.locked():
-            raise InferenceError("RECONSTRUCTION_BUSY", 409)
-        async with busy:
-            return await run_in_threadpool(store.reconstruct, settings, request)
+    @app.post("/api/v1/reconstructions", status_code=202)
+    def create(request: Request, key: Key = None) -> Ticket:
+        return Local(settings).reconstruct(request, key)
 
     @app.get("/api/v1/reconstructions/{run_id}")
     def field(run_id: UUID, offset: Offset = 0, limit: Limit = 100) -> Page:
