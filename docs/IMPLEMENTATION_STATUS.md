@@ -1,5 +1,116 @@
 # Implementation status
 
+## Phase 9 · PASS locally · private release candidate · 2026-12-21
+
+Code checkpoint `e08d63bc72bd885c4d2fda24d4a131489dcfb071` follows Phase 8 checkpoint 2f94059.
+Prior Phases 0–8 recorded local passes. Reviewed against blueprint sections
+14–17 and the earlier gate evidence. No owner exception assumed. No push,
+publication, new license or external account. Windows x64, i5-1235U,
+12 logical processors, 8,259,358,720 bytes physical RAM. Python 3.12.12,
+uv 0.9.2, Node 22.20.0, Vite 7.3.8, Chromium 1248.
+
+### Scope and acceptance
+
+- Added a single-command launcher with worker shutdown, same-origin
+  static UI and loopback API, minimal studio extra, optional Compose,
+  private ZIP builder, installer smoke, CI checks and edge tests.
+  [Instructions](../README.md), [release notes](RELEASE.md),
+  [architecture, API, SDK and security review](CHECKLIST.md),
+  [assets and templates](ASSETS.md), [versions](../research/release/dependencies.json).
+- [Research report](../research/REPORT.md) links the CSV, JSON, figure,
+  seeds, split hashes, independent-layout intervals and ablations.
+  Ten layouts, 200 trajectories, 1,800 matched-cost rows, 280 inference
+  trials. Root seed 9401, combined split SHA-256
+  `c7866f880902b301a37506f0f685b04fdd9e82e6ac898ca7ba6de058795baf76`.
+  No classifier accuracy or real-world effectiveness claim.
+- One-square-kilometre replay imported the synthetic district, selected
+  five sites, revealed only their synthetic scores, evaluated 320 fixed
+  holdouts, fitted the updated field and exported a conditional scene.
+  MAE .06620 to .05822, single-source delta −6.0206 dB. Meridian remains
+  the separate interactive demo. YAMNet exercised on generated audio.
+- Private kit SHA-256 `d149561035cb2e0afa59d83fcb676dbd65421e3de6cca58775fbc32cec9a507e`. Wheel SHA-256
+  `712ba790724117bbe73986c5eebd64ba86748a6166362b2b55d6b85438ef28de`. The kit carries its own file inventory. Generated
+  output lives under dist and stays outside version control.
+
+### Executed checks
+
+Successful final commands below exited 0. Windows process launch error 3
+required approved host execution. Initial Docker engine check exited 1
+while stopped. Initial dependency audits reported MapLibre and Vite
+critical advisories and development tool findings. Upgraded lock entries,
+made the GeoJSON type dependency explicit after TS2503, corrected an
+untyped Python summary and reran. No failing check treated as a pass.
+
+- Fresh .venv-release9 with UV_PROJECT_ENVIRONMENT and UV_OFFLINE=1.
+  `uv lock --offline` for the new extra, `uv sync --locked`,
+  `uv run --locked sonaris init`, doctor, demo --seed 41 in data/phase9.
+  `uv run --locked sonaris backup --directory data/phase9-snapshot` and
+  restore with the same directory into data/phase9-restored reported
+  three files and doctor ready at 0007. Platform tests also restored
+  retained audio, rejected a modified backup and checked confirmed deletion.
+- `uv run --locked ruff check sonaris backend benchmark tests scripts fixtures`,
+  Ruff format --check on the same paths, `uv run --locked mypy` (82 files),
+  `uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short`
+  passed 133 tests in 219.20 s, zero skips, 90.08% combined and
+  697/864 branches (80.67%). Initial 132 passes had 689/864 branches, below target.
+  Added malformed mesh, level, extent, seed and adapter rejection tests.
+- `uv run --locked python scripts/contract.py --check` checked 32 paths,
+  `npm --prefix contracts ci --offline --ignore-scripts` and
+  `npm --prefix contracts run check` passed. Frontend npm ci from lock
+  (167 packages), run typecheck, lint and build passed in frontend.
+  Vite build 28.08 s. Both runs of
+  `npm --prefix frontend run e2e` passed all five tests without skips,
+  2.3 min with .venv-release9 and 3.1 min with .venv-studio and the pinned
+  local YAMNet. SONARIS_CHROME pointed to Chromium 1248. Exercised real
+  API, offline fallback, reload, scenario and 3D audio controls.
+- `npm --prefix frontend audit` and `npm --prefix contracts audit`
+  reported zero findings after fixes. `uvx pip-audit --disable-pip --no-deps --require-hashes -r dist/local/requirements.txt`
+  on the initial temporary staging tree reported no known findings on the application pins. See checklist for scope.
+- `uv run --locked python scripts/smoke.py` health and readiness 200.
+  Same invocation for spatial_smoke.py (3,120 edges), reconstruction_smoke.py
+  (1,600 cells), physics_smoke.py (20 runs, p95 .183 s) and
+  release_demo.py data/phase9-study. In .venv-studio with separate data/phase9-ml,
+  `uv sync --locked --extra ml`, init and pinned model install per AUDIO.md,
+  `uv run --locked --extra ml python scripts/audio_smoke.py data/tone.wav`
+  returned upload 201, analysis 202 and reload 200 with two 521-score frames.
+- `uv run --locked sonaris benchmark --config fixtures/benchmark.json --seed 9401 --output research/release/sampling`
+  completed in 31.514 s. Same command with benchmark-fast.json, seed 41
+  and data/phase9-fast produced 160 rows in 1.015 s.
+  `uv run --locked python -m benchmark.validation research/release/sampling`
+  verified shared observations and split hashes. Rechecked all 36 file
+  hashes and matched the GP MAE to each corresponding coverage-policy trial. Local evaluator truth,
+  duplicate JSON curves and Parquet regenerate with the benchmark.
+- `uv run --locked python scripts/profile_release.py grid research/release/grid.json`
+  p50/p95 3.20/16.02 s, peak 184,631,296 bytes. With the ML interpreter,
+  `python scripts/profile_release.py audio research/release/audio.json data/yamnet.tflite`
+  on 30 s synthetic stereo produced 62 frames, p50/p95 .376/.555 s,
+  peak 413,655,040 bytes. Load 17.36 s. Host contention affected timing.
+- `uv build --no-build-isolation`, `uv run --locked python scripts/package_local.py dist/sonaris-studio`,
+  extracted ZIP, fresh uv venv, hash-checked install, wheel --no-deps,
+  uv pip check and isolated `python -I scripts/verify_kit.py` per README.
+  The first install with UV_OFFLINE=1 exited 1 due to missing cached
+  hashed wheels. Retried with registry access, installed 33 dependencies
+  plus the wheel, checked 34 packages and passed the loopback service,
+  SDK, 24 observations and 432 receivers smoke without external assets.
+- Docker Engine 29.7.2 and Compose 5.4.0. After starting Desktop,
+  `docker compose config -q` and `docker compose up --build --wait --wait-timeout 180`
+  built the final kit and reached healthy on 127.0.0.1:8099. HTTP 200
+  for the Studio and 24 demo observations. After `docker compose restart -t 20`
+  and `docker compose up --no-build --wait --wait-timeout 120`, the first
+  recording reloaded all 16 frames from the volume. Stopped with
+  `docker compose stop -t 20` and returned Desktop to its stopped state.
+  Kept the named volume. Removed the obsolete pre-patch dist/local staging
+  files after generating the final kit.
+
+### Stop
+
+The private kit is for local use. A new venv and container do not cover
+all operating systems or a clean physical laptop. Hosted CI, real field
+accuracy, full CIVICSCENE and physical listening remain unverified.
+The owner must choose licensing and review redistribution rights before
+any public release. See CHECKLIST.md for security boundaries and remaining
+limits. No further phase or publication authorized.
+
 ## Phase 8 · PASS locally · 2026-12-21
 
 Code checkpoint `b5dd9595b263277e3cb5bae3a88873b90fb70ffd`, following Phase 7 checkpoint bea3a44.
