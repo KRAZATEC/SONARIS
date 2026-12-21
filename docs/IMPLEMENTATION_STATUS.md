@@ -1,5 +1,85 @@
 # Implementation status
 
+## Phase 4 · PASS locally · 2026-12-20
+
+Code checkpoint `958104e6cd7a9593c58f36f39f886e516f96a4ac` includes previously
+uncommitted Phases 0–3. Tested uv.lock SHA-256
+`089741A1D9C0DF50015CFB06A76C9D51EFF3B902D9A5F72F83D4D0550F56727E`.
+Windows x64, Intel Core i5-1235U, CPython 3.12.12, uv 0.9.2, NumPy 2.5.5,
+SciPy 1.18.1, scikit-learn 1.10.0, PyArrow 26.0.1, threadpoolctl 3.8.0.
+One numerical thread. The benchmark runs without UI or model weights.
+
+### Delivered and verified
+
+Added SONARIS-SYNTH-v1, sequential GP experiments, five seeded policies,
+candidate validation, sampling persistence and migration 0005, CLI commands,
+fixtures, exports, CI checks and [research instructions](SAMPLING.md).
+Policies share starting observations and spatial holdouts per layout.
+Tests guard observation access until selection, perturb hidden targets,
+check seed variation, reject invalid or ineligible choices and verify
+null errors at zero prediction coverage. Truth isolation is logical within
+the evaluator. Local filesystem access remains outside that boundary.
+
+Commands below exited 0. Windows sandbox error 3 required approved host
+commands. An approval credit interruption delayed the ledger update.
+
+- `uv run --locked sonaris init` upgraded 0004 to 0005. Fresh initialization
+  also passed. SQLite foreign key check found no violations.
+- `uv run --locked sonaris sample --reconstruction 849b32bd-e221-4138-b61b-567133cf7136 --policy diversity --budget 5 --seed 41 --candidates fixtures/candidates.json`
+  twice selected the same three distinct fixture cells costing 2, 1 and 2.
+- `uv run --locked sonaris benchmark --config fixtures/benchmark-fast.json --seed 41 --output data/phase4-fast`
+  repeated in data/phase4-ci, 2 layouts, 40 trajectories, 160 rows,
+  8.134 and 7.118 seconds.
+- `uv run --locked sonaris benchmark --config fixtures/benchmark.json --seed 41 --output data/phase4-full`
+  repeated in data/phase4-verified, 10 independent 10×10 layouts, 2 classes,
+  2 hours, 5 policies, 200 trajectories, 1,800 rows, 26.592 and 34.581 seconds.
+  Verified experiment `c37ae5d7-e659-462e-99f6-c112b2ed4633` has split SHA-256
+  `b19352bec0734bfbb4876779e30b0d54ec6aea534b68aea112b23750a9ccf607`.
+- Python artifact audit verified 12 fast and 36 full checksums, JSON/Parquet
+  equality, CSV counts, SVG parsing and 240 trajectories for shared starts,
+  budget, uniqueness and holdout exclusion. Replays matched truth, splits,
+  selections, curves and summaries byte for byte. Run IDs and timing vary.
+  Plot scaling changed between runs. Same-version export tests include SVG.
+- `uv run --locked pytest -q tests/test_sampling.py tests/test_inference.py -k "sampling or reveal" --tb=short`
+  passed 13 tests with 19 deselected. Corrected test spy typing after an
+  initial mypy failure. `uv run --locked mypy` passed on rerun.
+- `uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short`
+  passed all 98 tests in 68.30 seconds with 90% combined coverage.
+- `uv run --locked ruff check sonaris backend benchmark tests scripts fixtures`
+  and `uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures` passed.
+- `uv run --locked python scripts/smoke.py` returned 200 for health and readiness.
+  `uv build --no-build-isolation` built sdist and wheel. Fresh offline
+  `uv sync --locked --no-dev --extra geospatial --no-install-project --offline`
+  and `uv pip install --offline --python .venv-check4/Scripts/python.exe --no-deps dist/sonaris-0.1.0-py3-none-any.whl`
+  passed. Installed CLI init and fast benchmark passed outside the import
+  root. The benchmark took 12.473 seconds and yielded identical curves.json.
+
+### Synthetic-only results
+
+See [summary](../research/phase4/summary.json), [plot](../research/phase4/curves.svg)
+and [manifest](../research/phase4/manifest.json). Full local exports live in
+data/phase4-verified. Mean starting MAE was 0.17971. All policies spent
+8 additional units and predicted 100% of final test cells without abstaining.
+Interval columns report empirical coverage and mean width for nominal 95% GP
+intervals. Area averages MAE across budgets 0–7. Lower area is better.
+
+| Policy | MAE | RMSE | Interval coverage | Width | Mean purchases | Area |
+|---|---:|---:|---:|---:|---:|---:|
+| Random | .16326 | .18509 | .94125 | .67639 | 5.05 | .17218 |
+| Coverage | .14409 | .16404 | .94375 | .60357 | 4.85 | .15858 |
+| Uncertainty | .13870 | .15771 | .94750 | .58496 | 4.70 | .15864 |
+| Cost | .14480 | .16496 | .92125 | .57059 | 8.00 | .15458 |
+| Diversity | .13749 | .15670 | .94875 | .59600 | 4.70 | .15691 |
+
+Diversity had the lowest final MAE. Layout uncertainty intervals overlap.
+Cost had the lowest area overall but worse traffic MAE than random
+(.15841 vs .15585), and its overall MAE rose from .14002 at six units
+to .14480 at eight. These runs establish neither general superiority nor
+real calibration. No authorized independent grouped real dataset was
+available. Real evaluation still needs verified model assets, site/time
+groups and a separate holdout. Hosted CI and Linux remain unverified.
+Stopped at Phase 4. Phase 5 requires a separate request.
+
 ## Phase 3 · PASS · 2026-12-20
 
 All Phase 3 gates passed locally. No Git commit exists. Tested uv.lock
