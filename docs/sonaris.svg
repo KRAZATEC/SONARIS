@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="1200" height="240" role="img" aria-labelledby="title">
+<title id="title">SONARIS — Spatial acoustic research studio</title>
+<defs>
+<linearGradient id="sound"><stop stop-color="#122432"/><stop offset=".28" stop-color="#54f3dc"/><stop offset=".72" stop-color="#449ef6"/><stop offset="1" stop-color="#bf92ff"/></linearGradient>
+<pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#34516a"/></pattern>
+</defs>
+<rect width="1200" height="240" rx="16" fill="#0b1320"/>
+<path d="M490 10h700v220H490z" fill="url(#dots)"/>
+<g stroke="url(#sound)" stroke-width="1.6" fill="none">
+<path d="M440 143 C620 143 615 -95 774 118 S1000 -140 1250 96" opacity="0.25"/>
+<path d="M440 146 C620 146 615 -82 774 121 S1000 -127 1250 101" opacity="0.28"/>
+<path d="M440 149 C620 149 615 -69 774 124 S1000 -114 1250 106" opacity="0.30"/>
+<path d="M440 152 C620 152 615 -56 774 127 S1000 -101 1250 111" opacity="0.33"/>
+<path d="M440 155 C620 155 615 -43 774 130 S1000 -88 1250 116" opacity="0.35"/>
+<path d="M440 158 C620 158 615 -30 774 133 S1000 -75 1250 121" opacity="0.38"/>
+<path d="M440 161 C620 161 615 -17 774 136 S1000 -62 1250 126" opacity="0.41"/>
+<path d="M440 164 C620 164 615 -4 774 139 S1000 -49 1250 131" opacity="0.43"/>
+<path d="M440 167 C620 167 615 9 774 142 S1000 -36 1250 136" opacity="0.46"/>
+<path d="M440 170 C620 170 615 22 774 145 S1000 -23 1250 141" opacity="0.48"/>
+<path d="M440 173 C620 173 615 35 774 148 S1000 -10 1250 146" opacity="0.51"/>
+<path d="M440 176 C620 176 615 48 774 151 S1000 3 1250 151" opacity="0.54"/>
+<path d="M440 179 C620 179 615 61 774 154 S1000 16 1250 156" opacity="0.56"/>
+<path d="M440 182 C620 182 615 74 774 157 S1000 29 1250 161" opacity="0.59"/>
+<path d="M440 185 C620 185 615 87 774 160 S1000 42 1250 166" opacity="0.61"/>
+<path d="M440 188 C620 188 615 100 774 163 S1000 55 1250 171" opacity="0.64"/>
+<path d="M440 191 C620 191 615 113 774 166 S1000 68 1250 176" opacity="0.67"/>
+<path d="M440 194 C620 194 615 126 774 169 S1000 81 1250 181" opacity="0.69"/>
+<path d="M440 197 C620 197 615 139 774 172 S1000 94 1250 186" opacity="0.72"/>
+<path d="M440 200 C620 200 615 152 774 175 S1000 107 1250 191" opacity="0.74"/>
+<path d="M440 203 C620 203 615 165 774 178 S1000 120 1250 196" opacity="0.77"/>
+<path d="M440 206 C620 206 615 178 774 181 S1000 133 1250 201" opacity="0.80"/>
+<path d="M440 209 C620 209 615 191 774 184 S1000 146 1250 206" opacity="0.82"/>
+<path d="M440 212 C620 212 615 204 774 187 S1000 159 1250 211" opacity="0.85"/>
+</g>
+<g stroke="#54f3dc" stroke-width="5" stroke-linecap="round"><path d="M60 94v14"/><path d="M69 82v38"/><path d="M78 69v64"/><path d="M87 88v26"/><path d="M96 75v52"/><path d="M105 55v92"/><path d="M114 80v42"/><path d="M123 89v24"/><path d="M132 75v52"/><path d="M141 92v18"/></g>
+<g font-family="Arial, sans-serif"><text x="168" y="126" fill="#f2f8ff" font-size="72" font-weight="bold" letter-spacing="5">SONARIS</text>
+<text x="59" y="187" font-size="21" letter-spacing="3" fill="#a6c1d9">SPATIAL ACOUSTIC RESEARCH STUDIO</text></g>
+</svg>
