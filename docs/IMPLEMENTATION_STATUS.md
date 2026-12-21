@@ -1,5 +1,96 @@
 # Implementation status
 
+## Phase 7 · PASS locally · 2026-12-21
+
+Code checkpoint `442d954adb79a092eaea2a3caefeae1f19a63043`, following Phase 6
+checkpoint d128c67. Windows x64, Intel Core i5-1235U, CPython 3.12.12,
+uv 0.9.2, Node 22.20.0, React 19.2.4, TypeScript 5.8.3, Vite 7.3.1,
+MapLibre GL 5.15.0 and Playwright 1.66.1 with local Chromium build 1248.
+Frontend lock SHA-256 `DA602CE9380DCB305C015798F8AA2311C2149821790DD3D349D08836DDADEA23`.
+OpenAPI SHA-256 `C7A25058C8039E7B944D9943BAE2779E18E3E1E383A0AF2E0E01D1C78817E1F5`.
+
+### Delivered
+
+Added the [2D studio](STUDIO.md), seven hash routes, local GeoJSON
+import, selectable SVG and MapLibre layers, evidence and uncertainty
+inspection, upload and model status, waveform envelope, spectrum and
+event timeline, field configuration, sampling, point scenarios, research
+exports and confirmed reset. The browser uses generated API definitions,
+resumes jobs with backoff and persists the active selection locally.
+Added demo endpoints, generated district and tone signals, API and
+Playwright tests, screenshots and CI checks. SQLite remains at 0007.
+
+Meridian uses seed 41, 432 cells, 12 virtual stations and 24 generated
+signals across two UTC hours. Separate sessions have separate environments.
+The synthetic tone codebook is explicitly SIMULATED. Its scores do not
+measure model accuracy. Real YAMNet was exercised separately on an
+authorized generated WAV. No personal audio or model weights were committed.
+
+### Commands and acceptance evidence
+
+Final checks below exited 0. Windows sandbox launch error 3 required
+approved host execution. Initial type checks caught the generated Cell
+namespace, nullable building coverage and a geometry type. Corrected them
+and reran. A MapLibre import assertion initially failed because the
+Windows-generated test literal had an invalid UTF-8 separator. The browser
+already showed 100 cells. Corrected the encoding and verified both modes.
+
+- `npm --prefix frontend ci --offline --no-audit --no-fund` installed
+  162 locked packages. `npm --prefix frontend run typecheck`,
+  `npm --prefix frontend run lint` and `npm --prefix frontend run build`
+  passed. Production build took 11.72 s. Main JS was 109.47 kB gzip and
+  the lazy MapLibre chunk was 274.63 kB gzip.
+- `uv run --locked python scripts/contract.py` and
+  `npm --prefix contracts run generate` refreshed the schema and client.
+  `uv run --locked python scripts/contract.py --check` verified 30 paths.
+  `npm --prefix contracts run check` verified drift and strict TS compilation.
+- `npm --prefix frontend run e2e` started isolated temporary SQLite, API,
+  worker and Vite servers. A clean install with .venv, no test weights
+  and SONARIS_CHROME pointing at local Chromium passed 3/3 in 1.2 min.
+  With `UV_PROJECT_ENVIRONMENT=.venv-studio` and
+  `uv sync --locked --extra ml --offline`, set SONARIS_PYTHON to the
+  environment interpreter and SONARIS_TEST_MODEL to the locally verified
+  data/yamnet.tflite. The same command passed 3/3 in 1.4 min. Zero skips.
+- Browser checks covered setup, time and class filters, keyboard movement,
+  recording inspection, real inference, malformed WAV rejection, missing
+  model controls, GP uncertainty, ranked samples, scenario baseline and
+  delta, job cancellation, JSON download, reload and reset confirmation.
+  The main workflow disabled WebGL and rejected external browser requests.
+  A separate test rendered MapLibre with software WebGL and imported
+  the independent neighbourhood fixture. Inspected actual running
+  [desktop](phase7/atlas.png), [mobile](phase7/mobile.png),
+  [spectral](phase7/spectrum.png) and [field](phase7/field.png) captures.
+  Increased small-screen touch targets after inspecting the 390 × 844 view.
+- `uv run --locked ruff check sonaris backend benchmark tests scripts fixtures`,
+  `uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures`
+  and `uv run --locked mypy` passed for 72 files.
+- `uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short`
+  passed 127 tests in 74.97 s with zero skips, 90% combined coverage
+  and 100% coverage of sonaris/application/studio.py.
+- With SONARIS_DATA_ROOT=data/phase7-check, `uv run --locked sonaris init`
+  and doctor reported ready. `uv run --locked python scripts/smoke.py`
+  returned 200 for health and readiness. The same command ran
+  scripts/spatial_smoke.py, scripts/reconstruction_smoke.py and
+  scripts/physics_smoke.py. The grid had 3,120 edges, reconstruction peak
+  process memory was 159,363,072 bytes and maximum analytical error was
+  7.532e−13 dB.
+- `uv run --locked sonaris benchmark --config fixtures/benchmark-fast.json --seed 41 --output data/phase7-check/fast`
+  produced 40 trajectories and 160 rows in 1.014 s.
+  `uv build --no-build-isolation` built sdist and wheel. A ZIP inventory
+  check verified the packaged studio geometry.
+
+### Limits and stop
+
+Trusted local workstation only. Screenshots and browser runs used Chromium
+on Windows. Other engines, hosted CI, screen-reader testing and Linux
+remain unverified. The browser tracks one active environment and current
+results. Reset preserves personal uploads and independent server results.
+Map halos visualize station scores. Only fitted fields estimate unsampled
+cells. npm warned about ESLint 9 support and esbuild install scripts.
+TensorFlow emitted its existing interpreter deprecation warning.
+Phase 7 gates passed locally. Phase 8 requires a separate user request.
+No 3D scene or auralization work started.
+
 ## Phase 6 · PASS locally · 2026-12-21
 
 Code checkpoint `6c12e1bd51a50ab214a0ba3129a9fdbc5c9dfed0`. Prerequisites
