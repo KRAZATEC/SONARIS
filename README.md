@@ -1,5 +1,31 @@
 # SONARIS
 
+## Phase 7 · 2D Acoustic Studio
+
+Start in the project root with Python 3.12, uv and Node 22.
+
+```sh
+uv sync --locked
+npm --prefix frontend ci
+uv run --locked sonaris init
+uv run --locked sonaris worker
+```
+
+Leave the worker running. In two more terminals in the same directory,
+start the API and the studio respectively.
+
+```sh
+uv run --locked uvicorn backend.app:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+npm --prefix frontend run dev
+```
+
+Open [the studio](http://127.0.0.1:5173) and select **Create demo**.
+The synthetic study uses local geometry and generated tone bands. For
+authorized audio with YAMNet, use the [studio guide](docs/STUDIO.md)
+to start with the optional model runtime. Keep all services on loopback.
+
+![Acoustic Atlas with simulated signals](docs/phase7/atlas.png)
+
 ## Phase 6 local service and SDK
 
 Use a private local workspace and Python 3.12. Run the following in the

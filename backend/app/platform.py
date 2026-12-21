@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from hashlib import sha256
+from threading import Lock
 from typing import Annotated
 from uuid import UUID
 
@@ -13,6 +14,7 @@ from sonaris.application import (
     Spectrum,
     Ticket,
     queue,
+    studio,
 )
 from sonaris.config import Settings
 from sonaris.contracts import Job
@@ -46,6 +48,32 @@ class Observations(Record):
 
 
 def platform_routes(app: FastAPI, settings: Settings) -> None:
+    @app.get("/api/v1/studio/demo")
+    def preview() -> studio.Demo:
+        try:
+            return studio.preview()
+        except ImportError as exc:
+            raise InferenceError("GEOSPATIAL_UNAVAILABLE", 503) from exc
+
+    demo_lock = Lock()
+
+    @app.post("/api/v1/studio/demo/{session_id}", status_code=201)
+    def demo(session_id: UUID) -> studio.Demo:
+        if not demo_lock.acquire(blocking=False):
+            raise InferenceError("DEMO_BUSY", 409)
+        try:
+            return studio.create(settings, session_id)
+        finally:
+            demo_lock.release()
+
+    @app.get(
+        "/api/v1/studio/fixture",
+        response_class=Response,
+        responses={200: {"content": {"audio/wav": {}}}},
+    )
+    def fixture() -> Response:
+        return Response(studio.signal(5, 8)[1], media_type="audio/wav")
+
     @app.get("/api/v1/jobs/{job_id}")
     def job(job_id: UUID) -> Job:
         return queue.get(settings, job_id)

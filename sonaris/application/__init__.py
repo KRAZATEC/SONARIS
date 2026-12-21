@@ -57,6 +57,7 @@ class Spectrum(Record):
     units: Literal["relative magnitude FS"] = "relative magnitude FS"
     sample_rate_hz: Literal[16000] = 16000
     fft_size: Literal[512] = 512
+    waveform_peak: list[float] | None = None
     hop_ms: int
     frames: list[list[float]]
 

@@ -100,7 +100,11 @@ def analyze(
     )[::hop]
     window = np.hanning(400)
     magnitudes = np.abs(np.fft.rfft(windows * window, n=512)) / window.sum()
-    spectrum = Spectrum(hop_ms=hop // 16, frames=magnitudes.round(7).tolist())
+    spectrum = Spectrum(
+        hop_ms=hop // 16,
+        frames=magnitudes.round(7).tolist(),
+        waveform_peak=np.max(np.abs(windows), axis=1).tolist(),
+    )
     path = settings.artifact(str(aid)) if aid else None
     if path:
         publish(path, raw)
