@@ -197,12 +197,18 @@ def step(settings: Settings, owner: UUID) -> bool:
     return True
 
 
-def serve(settings: Settings, once: bool = False, owner: UUID | None = None) -> None:
+def serve(
+    settings: Settings,
+    once: bool = False,
+    owner: UUID | None = None,
+    *,
+    stop: Event | None = None,
+) -> None:
     identity = owner or uuid4()
     ml = available(settings)
     if not queue.register(settings, identity, ml):
         raise InferenceError("WORKER_BUSY", 409)
-    done = Event()
+    done = stop if stop is not None else Event()
 
     def pulse() -> None:
         while not done.wait(queue.LEASE / 3):

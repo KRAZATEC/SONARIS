@@ -1,0 +1,23 @@
+name: sonaris-local
+services:
+  studio:
+    build:
+      context: ./dist/sonaris-studio
+      dockerfile: ../../Dockerfile
+    ports:
+      - "127.0.0.1:8099:8000"
+    environment:
+      SONARIS_DATA_ROOT: /workspace/data
+    volumes:
+      - study:/workspace
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8000/api/v1/readyz',timeout=3))['services']['worker_available']"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+volumes:
+  study: {}

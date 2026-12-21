@@ -1,0 +1,71 @@
+{
+  "seed": 41,
+  "target": "SIMULATED synthetic-score-v1",
+  "geometry": "dfb2ab470d44eae2c15ce325925c7da6ae016974f9ee84aff6f6a00d0b2c6097",
+  "split": "03e61bda3cb44454fb34a051d777ee67f5e67f10ac1e450212a8a473d998d6c2",
+  "training": 64,
+  "parameters": {
+    "method": "gp",
+    "neighbors": 8,
+    "power": 2.0,
+    "regularization": 1.0,
+    "gp_cap": 256,
+    "length_m": 150.0,
+    "noise_sd": 0.05,
+    "max_distance_m": null
+  },
+  "selected": [
+    {
+      "cell_id": "ecdc06e1-93b8-5748-b020-123245ee6a3d",
+      "score": 0.19243413451856964,
+      "count": 1,
+      "provenance": "SIMULATED"
+    },
+    {
+      "cell_id": "7ede3b28-cdeb-5632-a1a1-cc3fcef4bb8a",
+      "score": 0.4766961000119405,
+      "count": 1,
+      "provenance": "SIMULATED"
+    },
+    {
+      "cell_id": "3e26a49f-c34e-5e03-b443-ae4346082ad7",
+      "score": 0.40581956151480114,
+      "count": 1,
+      "provenance": "SIMULATED"
+    },
+    {
+      "cell_id": "1733efbb-81eb-5c95-a6b2-968b849edc9a",
+      "score": 0.2957786561511826,
+      "count": 1,
+      "provenance": "SIMULATED"
+    },
+    {
+      "cell_id": "7fe85224-9426-59a8-b9b0-e5d297b2b033",
+      "score": 0.4409271930638335,
+      "count": 1,
+      "provenance": "SIMULATED"
+    }
+  ],
+  "before": {
+    "held_out": 320,
+    "evaluated": 320,
+    "abstained": 0,
+    "coverage": 1.0,
+    "mae": 0.0662004043919362,
+    "rmse": 0.0880826283017547,
+    "gp_95_coverage": 1.0,
+    "gp_mean_width": 0.6917588073119223
+  },
+  "after": {
+    "held_out": 320,
+    "evaluated": 320,
+    "abstained": 0,
+    "coverage": 1.0,
+    "mae": 0.05821788871397852,
+    "rmse": 0.07776967025658185,
+    "gp_95_coverage": 1.0,
+    "gp_mean_width": 0.5962579494453691
+  },
+  "scenario": "1cb8e839881fbd5439b9d84b5966fd3ee34e70ff4ee57f4cee5d44aeaf1cc008",
+  "delta_db": -6.020599913279625
+}

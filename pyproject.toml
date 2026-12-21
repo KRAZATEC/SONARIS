@@ -25,6 +25,7 @@ dependencies = [
 sonaris = "sonaris.cli:main"
 
 [project.optional-dependencies]
+studio = ["shapely>=2.1", "pyproj>=3.7"]
 ml = ["tensorflow>=2.18"]
 geospatial = ["geopandas>=1", "shapely>=2.1", "pyproj>=3.7"]
 

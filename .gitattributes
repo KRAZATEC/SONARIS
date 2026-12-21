@@ -1,0 +1,2 @@
+# Keep byte-level benchmark checksums stable across checkouts.
+research/release/sampling/** -text whitespace=cr-at-eol

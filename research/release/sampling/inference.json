@@ -1,0 +1,274 @@
+{
+  "budget": 8,
+  "layout_intervals": {
+    "context": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "gp_mean_width": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "mae": {
+        "lower": 0.07928993691765689,
+        "mean": 0.10127575302659339,
+        "n": 10,
+        "upper": 0.1232615691355299
+      },
+      "rmse": {
+        "lower": 0.09663340202932946,
+        "mean": 0.11959647322651232,
+        "n": 10,
+        "upper": 0.14255954442369517
+      }
+    },
+    "gp": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": 0.8997083140409758,
+        "mean": 0.925,
+        "n": 10,
+        "upper": 0.9502916859590242
+      },
+      "gp_mean_width": {
+        "lower": 0.5779238727873495,
+        "mean": 0.6121684548924496,
+        "n": 10,
+        "upper": 0.6464130369975498
+      },
+      "mae": {
+        "lower": 0.1405597904470608,
+        "mean": 0.15661011716747136,
+        "n": 10,
+        "upper": 0.17266044388788193
+      },
+      "rmse": {
+        "lower": 0.16423111288598521,
+        "mean": 0.18043895808480181,
+        "n": 10,
+        "upper": 0.19664680328361842
+      }
+    },
+    "gp_double_length": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": 0.3664919822032334,
+        "mean": 0.525,
+        "n": 10,
+        "upper": 0.6835080177967666
+      },
+      "gp_mean_width": {
+        "lower": 0.27958640153712644,
+        "mean": 0.3007512985584279,
+        "n": 10,
+        "upper": 0.3219161955797294
+      },
+      "mae": {
+        "lower": 0.1280591455196659,
+        "mean": 0.1841701330180125,
+        "n": 10,
+        "upper": 0.24028112051635908
+      },
+      "rmse": {
+        "lower": 0.15423915235481958,
+        "mean": 0.21024612848646568,
+        "n": 10,
+        "upper": 0.2662531046181118
+      }
+    },
+    "graph": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "gp_mean_width": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "mae": {
+        "lower": 0.10580406933590877,
+        "mean": 0.12797081111046146,
+        "n": 10,
+        "upper": 0.15013755288501415
+      },
+      "rmse": {
+        "lower": 0.12445704300645577,
+        "mean": 0.1470098364408866,
+        "n": 10,
+        "upper": 0.16956262987531745
+      }
+    },
+    "graph_distance": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "gp_mean_width": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "mae": {
+        "lower": 0.10566643804920575,
+        "mean": 0.12878323997721738,
+        "n": 10,
+        "upper": 0.15190004190522902
+      },
+      "rmse": {
+        "lower": 0.12493778172265274,
+        "mean": 0.14851046087632633,
+        "n": 10,
+        "upper": 0.17208314002999991
+      }
+    },
+    "idw": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "gp_mean_width": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "mae": {
+        "lower": 0.11120754564455498,
+        "mean": 0.13179577315533625,
+        "n": 10,
+        "upper": 0.15238400066611751
+      },
+      "rmse": {
+        "lower": 0.1316272054160339,
+        "mean": 0.15137171366242747,
+        "n": 10,
+        "upper": 0.17111622190882103
+      }
+    },
+    "nearest": {
+      "abstained": {
+        "lower": 0.0,
+        "mean": 0.0,
+        "n": 10,
+        "upper": 0.0
+      },
+      "coverage": {
+        "lower": 1.0,
+        "mean": 1.0,
+        "n": 10,
+        "upper": 1.0
+      },
+      "gp_95_coverage": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "gp_mean_width": {
+        "lower": null,
+        "mean": null,
+        "n": 0,
+        "upper": null
+      },
+      "mae": {
+        "lower": 0.13034968012236978,
+        "mean": 0.1604273551469241,
+        "n": 10,
+        "upper": 0.19050503017147843
+      },
+      "rmse": {
+        "lower": 0.15786086071127298,
+        "mean": 0.19082933931263885,
+        "n": 10,
+        "upper": 0.22379781791400472
+      }
+    }
+  },
+  "rows_sha256": "d3d2d2b92f1b35c61cb74e7cf4994bf03791a421b66a69eec8231b6757d15999",
+  "split_hash": "c7866f880902b301a37506f0f685b04fdd9e82e6ac898ca7ba6de058795baf76",
+  "training_policy": "coverage"
+}

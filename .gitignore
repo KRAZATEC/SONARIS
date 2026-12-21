@@ -3,6 +3,9 @@
 .env*
 !.env.example
 /data/
+/research/release/sampling/evaluator/
+/research/release/sampling/curves.parquet
+/research/release/sampling/curves.json
 /dist/
 /build/
 *.egg-info/

@@ -1,0 +1,334 @@
+{
+  "candidates": [
+    {
+      "accessible": true,
+      "cell_id": "7f67bbf7-76aa-5d68-9bee-7987dffbf76b",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "f9b54c4b-69d7-5119-8f92-2f1152827492",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "7943a92f-08b7-5099-ae7b-e32487a02053",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "18f0a7dc-90ba-5b99-8665-6af319c311fc",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "cbfd9548-631d-599e-8bd1-bd69ca622eab",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "56ca9e1e-afaa-589b-8a77-834afbd46308",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "5a7cd3a4-1b5a-51b8-ad8d-f9ec63448d19",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "fe18ef7a-73ca-5327-a96a-297975a7854b",
+      "cost": 2.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "10e5db83-2ffa-5218-81e2-0e605a61b9ba",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "72923ee7-0e53-5835-bc73-2cd0a2567e48",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "e441fca7-0d49-5348-9882-1199dac76d14",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "7317dc2b-28eb-5be6-ad8d-48d628fdf537",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "91bb35ca-2501-53cb-aa3f-66d1dcda370a",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "10c8501f-20bf-53b1-86d2-cbd2935bfbaa",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "8473581d-d62d-514a-b94b-e51b4d9449a4",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "c04bc656-feac-5385-a413-87bfd50f0547",
+      "cost": 2.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "61b1fcdc-e8b7-5ea2-9d6c-020347401f8e",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "2c462b86-ce18-551a-897a-361533465066",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "a0232b1b-4599-563c-a70a-9ccd5a4f2a4c",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "cb136893-2105-5f6d-8267-1a81bb94b6fa",
+      "cost": 2.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "6edeaafa-c2d7-58c4-a0ff-dc7299788d0e",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "fc981e08-e141-5446-afc5-7a02da0a8a32",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "b788a367-39aa-556e-904e-5c59d4165800",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "3b5a88f8-3f1f-51aa-8c56-5db7e2614e01",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "5f099690-f402-5559-9f19-8ab03ef8ac66",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "e5bbffc4-d54f-5c5a-b7c3-716a5af2cf05",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "25648481-6ad5-58ac-8d44-3592dd589059",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "7a287c47-8f3c-56fb-8ba8-120c3b53ea7b",
+      "cost": 2.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "3bf1f930-eb23-5467-993a-3f546ffb6c61",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "82d750a5-a5a6-5220-a80a-03f54c44ab96",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "6efc38bb-aab6-5ef7-86dc-855b2f0cefe7",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "cfdcaa77-bd6f-5a49-9d95-d3d0bb185c8b",
+      "cost": 2.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "5871fbac-60fa-584a-b6e4-a2e9394aa97c",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "4daa12bb-25ef-5791-84b6-76da36c4f74d",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "04bb1fa9-9b23-59ca-8f62-591a71befbce",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "5e3767ff-afe3-5bd1-9770-a24870cd7005",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "db1addb8-95d2-52c1-a4f2-532e026062c4",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "74a41fda-ac2c-5c9b-afb0-e417e99b2600",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "82273117-d373-5765-8c3f-db2a4c32db61",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "23fe413f-903c-58cc-870f-bea38608e2dc",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "68bd5c09-715c-5593-a1c5-0d9da11b7c75",
+      "cost": 3.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "13b68b20-1d27-535a-9405-b0dae220e6c1",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    },
+    {
+      "accessible": true,
+      "cell_id": "409fe5e6-14dc-58d0-a5e7-568ac876d4e2",
+      "cost": 1.0,
+      "private": false,
+      "unsafe": false
+    }
+  ],
+  "held_out": [
+    "0761aada-546f-5473-8aee-d3cea58c842f",
+    "0b90d3c2-7bbf-5c3a-8ab8-b0c87cd95f27",
+    "16e64e83-e103-57aa-9c06-bc89d9b7f50b",
+    "32905631-dc0e-5b83-af86-a4475ba17385",
+    "39ec7137-a0e3-558d-b9f7-414bd5171071",
+    "4d7f54a6-640a-5495-817a-014fd7e1a47b",
+    "5a48dafd-831d-52e4-bfa3-14d308e8eaab",
+    "5cb11901-0fe0-581c-9e96-eb0995e14468",
+    "63db7b41-c4ac-5ddc-bf89-cc4953614e16",
+    "6bd527e2-27da-58c0-ad11-d5fff6b39be9",
+    "6c024ebe-563c-521c-abff-ceca8766ed6b",
+    "6f795e33-e859-539d-8aa1-8d5f549a0bb6",
+    "700ebb49-3c6d-5918-bcf8-8bbaf738cc00",
+    "73fd324e-5eb6-59bd-ad68-32a243c7b9fe",
+    "7ceeb2a4-3279-5681-87dd-069730562f12",
+    "91b7dacf-4558-5e96-a48e-3579e3c87d13",
+    "9b346d51-12f9-501b-a7c1-6770aac29fae",
+    "c6042cf6-e389-5662-86c9-002c27ed3b54",
+    "d69b4a36-f788-53f3-a1fc-db0525b8ae39",
+    "ea27d01e-a4ce-54ac-b171-382c25b9b1e9"
+  ],
+  "initial": [
+    "66c5498c-321b-5d0c-9cc4-57ca54ff6c76",
+    "a7f447bd-5ddd-5e20-99dc-a4dc1faa872e",
+    "794d5924-b355-5470-adf9-503778dbeece",
+    "22268ea1-6b6b-50b7-a9de-16e1ecd4f8ec",
+    "ea9b235c-e33f-5ab9-8386-26b9adc3f2fe"
+  ]
+}

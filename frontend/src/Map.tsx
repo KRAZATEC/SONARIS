@@ -195,7 +195,7 @@ function VectorBase({
             sources: {
               district: {
                 type: "geojson",
-                data: geo as unknown as GeoJSON.FeatureCollection,
+                data: geo as unknown as import("geojson").FeatureCollection,
               },
             },
             layers: [

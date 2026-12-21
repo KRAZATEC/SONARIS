@@ -58,6 +58,39 @@ def test_enu_exchange() -> None:
         world.build(a.geojson.encode() + b" ", w.result)
 
 
+def test_reject_unrenderable_exchange() -> None:
+    asset = world.fixture().asset
+    with pytest.raises(SpatialError, match="BUILDINGS_REQUIRED"):
+        world.glb([])
+    with pytest.raises(SpatialError, match="INVALID_MESH"):
+        world.glb(
+            [
+                world.Shape(
+                    kind="building",
+                    rings=[[(0, 0, 0), (1, 1, 0), (0, 1, 0), (1, 0, 0), (0, 0, 0)]],
+                    height_m=5,
+                )
+            ]
+        )
+    baseline = asset.scenario.baseline
+    for x, db, error in [
+        (500450, 181, "INVALID_SCENE_LEVEL"),
+        (500450 + 20000, 75, "OUTSIDE_SCENE"),
+        (500450 + 8000, 75, "OUTSIDE_SCENE"),
+    ]:
+        source = baseline.sources[0].model_copy(
+            update={"xyz_m": (x, 1000401, 1.5), "level_db": db}
+        )
+        spec = asset.scenario.model_copy(
+            update={"baseline": baseline.model_copy(update={"sources": (source,)})}
+        )
+        with pytest.raises(SpatialError, match=error):
+            world.import_scene(asset.model_copy(update={"scenario": spec}))
+    unsafe = asset.scenario.model_copy(update={"seed": 2**53})
+    with pytest.raises(SpatialError, match="UNSUPPORTED_SCENE_PROFILE"):
+        world.import_scene(asset.model_copy(update={"scenario": unsafe}))
+
+
 def test_civic_ground_box() -> None:
     block = {
         "id": "Test",
@@ -78,6 +111,15 @@ def test_civic_ground_box() -> None:
         )
 
     raw = convert(block)
+    for blocks in ([], [block, block]):
+        with pytest.raises(SpatialError):
+            civic_geojson(
+                list(blocks),
+                longitude=3,
+                latitude=9,
+                attribution="Test",
+                license_text="Synthetic",
+            )
     spec = world.fixture().result.spec
     from pyproj import Transformer
 

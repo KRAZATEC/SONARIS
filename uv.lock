@@ -1131,6 +1131,10 @@ geospatial = [
 ml = [
     { name = "tensorflow" },
 ]
+studio = [
+    { name = "pyproj" },
+    { name = "shapely" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -1157,17 +1161,19 @@ requires-dist = [
     { name = "pyarrow", specifier = ">=18" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pyproj", marker = "extra == 'geospatial'", specifier = ">=3.7" },
+    { name = "pyproj", marker = "extra == 'studio'", specifier = ">=3.7" },
     { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "scikit-learn", specifier = ">=1.6" },
     { name = "scipy", specifier = ">=1.15" },
     { name = "shapely", marker = "extra == 'geospatial'", specifier = ">=2.1" },
+    { name = "shapely", marker = "extra == 'studio'", specifier = ">=2.1" },
     { name = "soundfile", specifier = ">=0.13" },
     { name = "sqlalchemy", specifier = ">=2" },
     { name = "tensorflow", marker = "extra == 'ml'", specifier = ">=2.18" },
     { name = "threadpoolctl", specifier = ">=3.5" },
     { name = "uvicorn", specifier = ">=0.34" },
 ]
-provides-extras = ["ml", "geospatial"]
+provides-extras = ["studio", "ml", "geospatial"]
 
 [package.metadata.requires-dev]
 dev = [

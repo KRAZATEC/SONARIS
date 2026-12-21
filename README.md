@@ -1,5 +1,73 @@
 # SONARIS
 
+## Phase 9 · Run the local application
+
+Use Python 3.12, uv 0.9.2 and Node 22. From the source root, run once
+
+```sh
+uv sync --locked
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+Choose a private, dedicated SONARIS_DATA_ROOT (defaults to ./data).
+The single command below migrates that workspace, starts one worker and
+serves the compiled Studio and API together. Stop with Ctrl+C.
+
+```sh
+uv run --locked python -m backend.local
+```
+
+Open [Studio](http://127.0.0.1:8000). Follow the
+[demonstration sequence](docs/RELEASE.md) and [release checklist](docs/CHECKLIST.md).
+The default study is procedural. For a real model on generated audio use
+[the ML instructions](docs/AUDIO.md) and add `--extra ml` to uv run.
+One launcher per workspace. No developer servers are needed for the built app.
+
+### Reproduce the square-kilometre study and research
+
+With the launcher stopped, run in the source root with fresh output paths.
+The study imports the 1 km² district, fits a GP on 64 synthetic scores,
+selects five new sites, reveals only those observations and evaluates
+before and after against a separate 320-cell strip. Open its city.json
+in Acoustic World for the conditional scenario. Audio analysis is an
+independent demonstration. No classifier scores enter the physical model.
+
+```sh
+uv run --locked python scripts/release_demo.py data/square
+uv run --locked sonaris benchmark --config fixtures/benchmark.json --seed 9401 --output data/replay
+uv run --locked python -m benchmark.validation data/replay
+uv run --locked python scripts/profile_release.py grid data/grid.json
+```
+
+Optional after installing the pinned model, run
+`uv run --locked --extra ml python scripts/profile_release.py audio data/audio.json data/yamnet.tflite`.
+See the [research report](research/REPORT.md) for actual results and limits.
+Output directories and profile files must be new. Compare split and row
+digests across runs, excluding runtime and experiment UUID.
+
+### Private application kit and optional Compose
+
+After the source build, run these commands once with a new output directory
+
+```sh
+uv build --no-build-isolation
+uv run --locked python scripts/package_local.py dist/sonaris-studio
+```
+
+Extract dist/sonaris-studio.zip in a trusted folder and follow RELEASE.md
+inside. To check an extracted install from that directory, run its
+interpreter with `-I /absolute/path/to/SONARIS/scripts/verify_kit.py`.
+The library wheel is also installable by itself with no UI dependency.
+The source checkout is needed for the full development and research suite.
+
+Alternatively, after staging dist/sonaris-studio, run
+`docker compose up --build --wait` and open http://127.0.0.1:8099.
+Docker needs network on the first build for the base image and hashed
+wheels. The non-root container has a dedicated named volume for data.
+Keep the Compose network private. Stop with `docker compose stop`.
+Never remove the volume to perform an upgrade.
+
 ## Phase 8 - Acoustic World
 
 Follow the Studio startup commands below, then open

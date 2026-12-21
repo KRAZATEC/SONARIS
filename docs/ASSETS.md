@@ -1,4 +1,31 @@
-# Phase 1 model and data manifest
+# Model and data manifest
+
+## Local release inventory
+
+| Asset | Origin, version and use | Distribution status |
+|---|---|---|
+| neighbourhood.geojson | SONARIS generator in fixtures/neighbourhood.py, 1 km² synthetic benchmark | Project fixture, owner terms pending |
+| Meridian geometry and generated tones | scripts/studio_fixture.py and sonaris/application/studio.py, seed 41, meridian-1 | Original simulation, geometry in wheel, tones generated on demand |
+| Acoustic World loops | frontend/src/spatial.ts, SONARIS procedural filtered noise v1 | Synthesized locally, CC0-1.0 credit in World |
+| SONARIS-SYNTH-v1 | benchmark/synth.py, seed 9401, per-layout hashes in research/release/sampling/manifest.json | Original synthetic research output only |
+| CIVICSCENE | Block v1 adapter tested with local project, scope in WORLD.md | No external scene distributed |
+| Third-party dependencies | Kit dependencies.json records versions, lock digests and available metadata. NOTICES.txt collects frontend license files | Check corresponding upstream licenses before distribution |
+
+### Intake templates
+
+Record each additional model before installing. Keep values unknown until
+verified. The pinned loader accepts only the documented YAMNet version.
+
+```json
+{"model_id":null,"source":null,"revision":null,"sha256":null,"bytes":null,"taxonomy_sha256":null,"runtime":null,"license":null,"attribution":null,"verified_by":null,"verified_utc":null,"redistribute":false}
+```
+
+Keep dataset records private and avoid precise locations and personal IDs.
+Use separate fields for dataset and individual clip rights.
+
+```json
+{"dataset_id":null,"version":null,"source":null,"manifest_sha256":null,"license":null,"clip_rights_checked":false,"consent_scope":null,"attribution":null,"split_protocol":null,"grouping":null,"retention_days":null,"verified_utc":null,"redistribute":false}
+```
 
 ## YAMNet
 

@@ -40,3 +40,6 @@ jobs:
         working-directory: frontend
       - run: npm --prefix frontend run e2e
       - run: uv build --no-build-isolation
+      - run: uv run --locked python scripts/release_demo.py data/ci-square
+      - run: uv run --locked python -m benchmark.validation data/ci-bench
+      - run: uv run --locked python scripts/package_local.py dist/sonaris-studio
