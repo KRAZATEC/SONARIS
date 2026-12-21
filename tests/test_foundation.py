@@ -157,7 +157,7 @@ async def test_api(settings: Settings, anyio_backend: str) -> None:
             Error.model_validate(response.json())
         assert not settings.database.exists()
         initialize(settings)
-        assert (await client.get("/api/v1/readyz")).json()["revision"] == "0005"
+        assert (await client.get("/api/v1/readyz")).json()["revision"] == "0006"
         for headers in [{"host": "example.org"}, {"origin": "http://example.org"}]:
             assert (
                 await client.get("/api/v1/healthz", headers=headers)

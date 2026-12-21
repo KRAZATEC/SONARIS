@@ -1,0 +1,109 @@
+{
+  "seed": 41,
+  "hour_utc": 8,
+  "baseline": {
+    "id": "574fdfed-24e8-4d29-b730-000000000001",
+    "version": "toy-v1",
+    "frame": "Local XYZ metres, ground z=0",
+    "attribution": "SONARIS analytical fixture",
+    "origin": "synthetic",
+    "unit": {
+      "reference": "dB SPL re 20 uPa",
+      "weighting": "A",
+      "band": "broadband"
+    },
+    "propagation": {
+      "minimum_distance_m": 1
+    },
+    "sources": [
+      {
+        "id": "574fdfed-24e8-4d29-b730-000000000002",
+        "xyz_m": [
+          0,
+          0,
+          1
+        ],
+        "level_db": 70,
+        "unit": {
+          "reference": "dB SPL re 20 uPa",
+          "weighting": "A",
+          "band": "broadband"
+        },
+        "reference_distance_m": 1,
+        "active_hours_utc": [
+          8
+        ]
+      },
+      {
+        "id": "574fdfed-24e8-4d29-b730-000000000003",
+        "xyz_m": [
+          0,
+          0,
+          1
+        ],
+        "level_db": 70,
+        "unit": {
+          "reference": "dB SPL re 20 uPa",
+          "weighting": "A",
+          "band": "broadband"
+        },
+        "reference_distance_m": 1,
+        "active_hours_utc": [
+          8
+        ]
+      }
+    ],
+    "receivers": [
+      {
+        "cell_id": "574fdfed-24e8-4d29-b730-000000000004",
+        "xyz_m": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "cell_id": "574fdfed-24e8-4d29-b730-000000000005",
+        "xyz_m": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "cell_id": "574fdfed-24e8-4d29-b730-000000000006",
+        "xyz_m": [
+          4,
+          0,
+          1
+        ]
+      },
+      {
+        "cell_id": "574fdfed-24e8-4d29-b730-000000000007",
+        "xyz_m": null
+      }
+    ]
+  },
+  "edits": [
+    {
+      "source_id": "574fdfed-24e8-4d29-b730-000000000003",
+      "energy_factor": 0
+    }
+  ],
+  "replacement_screens": [
+    {
+      "id": "574fdfed-24e8-4d29-b730-000000000008",
+      "kind": "barrier",
+      "a_m": [
+        3,
+        -1
+      ],
+      "b_m": [
+        3,
+        1
+      ],
+      "height_m": 2,
+      "loss_db": 5
+    }
+  ]
+}

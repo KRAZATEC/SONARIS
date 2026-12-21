@@ -1,5 +1,22 @@
 # SONARIS
 
+## Phase 5 scenario comparison
+
+Run a synthetic two-source example with a hypothetical barrier and one
+source switched off. The CLI prints JSON with aligned baseline and scenario
+levels, deltas, provenance, assumptions and the immutable input.
+
+```sh
+uv sync --locked
+uv run --locked sonaris init
+uv run --locked sonaris simulate --scenario fixtures/scenario.json --seed 41
+uv run --locked python scripts/physics_smoke.py
+```
+
+See the [scenario guide](docs/SCENARIOS.md) for units, analytical checks,
+limits and API calls. These SIMULATED values cannot establish intervention
+effectiveness or compliance.
+
 ## Phase 4 research workflow
 
 Compare random, coverage, uncertainty, cost-aware and diversity-aware

@@ -18,6 +18,9 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("doctor")
+    simulation = commands.add_parser("simulate")
+    simulation.add_argument("--scenario", type=Path, required=True)
+    simulation.add_argument("--seed", type=int, required=True)
     sample = commands.add_parser("sample")
     sample.add_argument("--reconstruction", type=UUID, required=True)
     sample.add_argument("--policy", required=True)
@@ -64,6 +67,27 @@ def main() -> int:
 
     try:
         settings = Settings.load()
+        if args.command == "simulate":
+            from sonaris.simulation import MAX_BYTES, Scenario
+            from sonaris.storage import scenarios
+            from sonaris.storage.sampling import read_local
+
+            try:
+                data = json.loads(read_local(args.scenario, MAX_BYTES))
+                if (
+                    not isinstance(data, dict)
+                    or data.get("seed", args.seed) != args.seed
+                ):
+                    raise ValueError("Conflicting seed")
+                data.setdefault("seed", args.seed)
+                spec = Scenario.model_validate(data)
+            except (ValueError, RecursionError):
+                print(json.dumps({"code": "INVALID_SCENARIO"}))
+                return 1
+            sid = scenarios.save(settings, spec).scenario_id
+            scenarios.run(settings, sid)
+            print(scenarios.result(settings, sid).model_dump_json())
+            return 0
         if args.command in ("sample", "benchmark"):
             from sonaris.sampling import Plan, Pool
             from sonaris.storage.sampling import read_local, recommend

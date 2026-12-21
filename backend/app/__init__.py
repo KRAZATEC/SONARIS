@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException
 
 from backend.app.audio import routes
 from backend.app.reconstruction import reconstruction_routes
+from backend.app.scenarios import scenario_routes
 from backend.app.spatial import spatial_routes
 from sonaris.acoustic.audio import AudioError
 from sonaris.config import Settings
@@ -106,4 +107,5 @@ def create_app() -> FastAPI:
         return error(exc.status, exc.code, message)
 
     reconstruction_routes(app, settings)
+    scenario_routes(app, settings)
     return app
