@@ -1,5 +1,103 @@
 # Implementation status
 
+## Phase 6 · PASS locally · 2026-12-21
+
+Code checkpoint `6c12e1bd51a50ab214a0ba3129a9fdbc5c9dfed0`. Prerequisites
+were present at Phase 5 checkpoint 5e2fe9d. Windows x64, Intel Core i5-1235U,
+CPython 3.12.12, uv 0.9.2, Node 22.20.0, TypeScript 5.8.3.
+uv.lock SHA-256 `089741A1D9C0DF50015CFB06A76C9D51EFF3B902D9A5F72F83D4D0550F56727E`.
+OpenAPI SHA-256 `0B4E1F282ABCF4130772F5D8BE713F63FC5B9DB1BB3AEED59E0E1472C30787BF`.
+
+### Delivered
+
+Added the [local platform](PLATFORM.md), SQLite migration 0007, transactional
+job claims and publication, lease recovery, cancellation, fingerprint and
+retry checks, input snapshots, bounded spectra, filtered observations,
+sampling and experiment endpoints, worker and model readiness, protected
+downloads, confirmed deletion, backup and restore. Updated HTTP callers for
+202 job tickets, added the Python SDK, CLI operations and demo, checked
+OpenAPI and TypeScript outputs, tests, CI and phase guides. Existing CLI
+engine tasks remain synchronous.
+
+### Acceptance evidence
+
+- Fresh setup and upgrade from 0006 preserved workspace identity. The
+  initialized project database passed integrity_check and foreign_key_check.
+- Local ASGI tests exercised geometry, generated audio, observations, spectra,
+  reconstruction, sampling, scenarios, experiments and Parquet download.
+  The full integration fixture uses a SIMULATED test adapter. A separate
+  real YAMNet smoke used the installed model on a synthetic tone.
+- The process-death test killed a child after the result insert and before
+  commit. It verified zero visible results, advanced the lease to expiry
+  and recovered one result on attempt two. Tests also covered a competing
+  worker, heartbeat renewal, stale publication rejection, queued and
+  running cancellation, staging cleanup, retry exhaustion, deadline, queue
+  capacity, missing worker/model, same-key replay and conflicting requests.
+- Checked malformed, oversized, linked and traversal inputs, Host/Origin,
+  browser mutation headers, raw download denial, retention, dependent
+  deletion, restored raw bytes and observations, and rejection of a damaged
+  backup before destination promotion.
+- Real-model smoke returned 201 upload, 202 job and 200 reload with 521
+  raw scores per frame at 0–975 and 480–1000 ms. Final recording
+  `74c67900-d3be-4f05-9ce1-d6851161a339` used discard retention.
+  Three local synthetic analysis jobs succeeded across validation runs.
+  No processing files remained.
+
+### Commands and outcomes
+
+Final commands exited 0. Host execution followed Windows sandbox launch
+error 3. Initial lint and typing checks identified imports and missing
+annotations while wiring the modules. The initial integration run had one
+outdated schema assertion. It now follows the actual request schema reference.
+The first crash test exposed SQLITE_IOERR_TRUNCATE on Windows immediately
+after a killed writer. Transaction opening retries this specific error up
+to twice before application code runs. The first real-model smoke called
+one step without heartbeats and exceeded the lease during TensorFlow startup.
+The normal worker recovered that job on attempt two. Updated the smoke to
+run with the normal heartbeat and verified two further first-attempt jobs.
+
+- `uv sync --locked`, `uv run --locked sonaris init`, `uv run --locked sonaris doctor`,
+  `uv run --locked sonaris status` and `uv run --locked sonaris demo --seed 41`.
+  Ready at 0007. The idle service reported zero running and queued jobs.
+- `uv run --locked pytest -q --cov=sonaris --cov=backend --cov=benchmark --cov-branch --tb=short`
+  passed 126 tests in 46.42 s with zero skips. Combined coverage was 90%,
+  queue 93%, worker 80%, SDK 89%, platform routes 91% and backup 85%.
+- `uv run --locked ruff check sonaris backend benchmark tests scripts fixtures`,
+  `uv run --locked ruff format --check sonaris backend benchmark tests scripts fixtures`
+  and `uv run --locked mypy` passed across 68 files.
+- `uv run --locked python scripts/contract.py --check` verified 27 paths.
+  `npm --prefix contracts ci --offline --ignore-scripts --no-audit --no-fund`,
+  `npm --prefix contracts run generate` and `npm --prefix contracts run check`
+  verified generated types and strict compilation with openapi-typescript 7.13.0.
+- `uv run --locked python scripts/smoke.py` returned 200 for health and
+  readiness. The same Python command ran scripts/spatial_smoke.py,
+  scripts/reconstruction_smoke.py and scripts/physics_smoke.py. Spatial
+  smoke found 3,120 edges, reconstruction peak memory was 159,035,392 bytes
+  and maximum analytical error was 7.532e−13 dB.
+- `.venv-ml/Scripts/sonaris.exe worker --once` recovered the expired job.
+  `.venv-ml/Scripts/python.exe scripts/audio_smoke.py data/tone.wav`
+  passed with installed YAMNet and a restarted loopback server.
+- `uv run --locked sonaris benchmark --config fixtures/benchmark-fast.json --seed 41 --output data/phase6-fast`
+  produced 40 synthetic trajectories and 160 rows in 1.562 s.
+- `uv build --no-build-isolation` built sdist and wheel. In .venv-check6
+  with `uv sync --locked --offline --no-dev --no-install-project` and
+  `uv pip install --offline --python .venv-check6/Scripts/python.exe --no-deps dist/sonaris-0.1.0-py3-none-any.whl`,
+  the installed CLI init, demo --seed 41, worker --once, backup --directory,
+  restore --directory and doctor passed outside the project import root.
+  The restored workspace was ready. The README SDK example returned SIMULATED
+  and the packaged API produced 27 paths.
+
+### Limits and stop
+
+Single-user loopback only. No public deployment, authentication or secure
+erasure guarantee. Raw processing files can persist through interruption
+until recovery. Backups include retained files. Cancellation and the
+30-minute deadline prevent publication but cannot preempt native calls.
+Model availability is a worker startup preflight. TensorFlow emitted an
+interpreter deprecation warning. No real-world accuracy claim. Linux and
+hosted CI remain unverified. Phase 6 is complete locally. Phase 7 requires
+a separate request and has not started.
+
 ## Phase 5 · PASS locally · 2026-12-21
 
 Code checkpoint `7b32e3f12f5368f4c5513f12849577f3af09f44b`.
